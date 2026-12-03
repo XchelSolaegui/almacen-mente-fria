@@ -20,6 +20,7 @@
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 aileron,"Helvetica Neue",Helvetica,Arial,system-ui,sans-serif;overflow-x:clip}
 .wrap{max-width:520px;margin:0 auto;padding:0 16px 120px}
+#mflogo{display:flex;justify-content:center;padding:14px 0 4px}#mflogo img{height:30px;width:auto;display:block}
 header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 0;border-bottom:1px solid var(--line)}
 .brand{font-weight:600;letter-spacing:-.3px;font-size:18px}.brand small{display:block;font-weight:400;font-size:13px;color:var(--muted);letter-spacing:0}
 .chip{border:1.5px solid var(--line);border-radius:100px;padding:8px 14px;font-size:14px;background:none;color:var(--ink);min-height:44px;cursor:pointer;text-align:left;line-height:1.2}
@@ -166,7 +167,7 @@ function toast(t,bad){document.querySelectorAll('.toast').forEach(x=>x.remove())
 function beep(ok){try{navigator.vibrate&&navigator.vibrate(ok?60:[80,60,80]);const a=new (window.AudioContext||window.webkitAudioContext)(),o=a.createOscillator();o.frequency.value=ok?1200:300;o.connect(a.destination);o.start();o.stop(a.currentTime+.12)}catch(e){}}
 function stock(){const m={};for(const mv of S.movs)for(const l of mv.lineas){const add=(alm,q)=>{const k=alm+'|'+l.sku;m[k]=(m[k]||0)+q};
 if(mv.tipo==='ENTRADA')add(mv.almacen,l.cant);else{add(mv.almacen,-l.cant);if(mv.destino)add(mv.destino,l.cant)}}return m}
-function head(){return `<header><div class="brand">Almacén<small>Mente Fria</small></div><button class="chip" data-go="ajustes">${esc(S.cfg.user||'¿Quién eres?')}<br><small>${esc(S.cfg.alm||'Elige almacén')}</small></button></header>`}
+function head(){return `<div id="mflogo"><img src="${LOGO}" alt="Mente Fria"></div><header><div class="brand">Almacén<small>Mente Fria</small></div><button class="chip" data-go="ajustes">${esc(S.cfg.user||'¿Quién eres?')}<br><small>${esc(S.cfg.alm||'Elige almacén')}</small></button></header>`}
 function foot(main,back){layer.innerHTML='';return `<div class="foot"><div class="in">${back?`<button class="btn ghost" data-act="back">Atrás</button>`:''}${main}</div></div>`}
 function steps(n,t){return `<div class="steps">${Array.from({length:t},(_,i)=>`<i class="${i<n?'on':''}"></i>`).join('')}</div>`}
 /* ---------- pantallas ---------- */
@@ -180,7 +181,7 @@ app.innerHTML=head()+`<h1>¿Qué vas a hacer?</h1><p class="sub">Toca una opció
 <button class="btn ghost" data-go="etiquetas" style="margin-top:4px">Imprimir etiquetas${S.lbl&&S.lbl.length?' ('+S.lbl.length+')':''}</button>
 ${S.pend.length&&!DEMO?`<p class="pend">${S.pend.length} movimiento(s) guardados en este teléfono, falta enviarlos a la hoja. <button class="btn small ghost" data-act="sync">Enviar ahora</button></p>`:''}
 <h2>Últimos movimientos</h2>${last.length?`<ul class="list">${last.map(m=>`<li class="item"><div class="t"><b>${m.tipo==='ENTRADA'?'Entrada':'Salida'} · ${esc(m.folio)}</b><small>${esc(m.fecha)} ${esc(m.hora)} · ${m.lineas.reduce((a,l)=>a+l.cant,0)} pieza(s) · ${esc(m.motivo)}</small></div></li>`).join('')}</ul>`:'<p class="note">Aún no hay movimientos en este teléfono.</p>'}`;layer.innerHTML=''}
-function ajustes(first){app.innerHTML=`<header><div class="brand">Almacén<small>Mente Fria</small></div></header>
+function ajustes(first){app.innerHTML=`<div id="mflogo"><img src="${LOGO}" alt="Mente Fria"></div><header><div class="brand">Almacén<small>Mente Fria</small></div></header>
 <h1>${first?'Antes de empezar':'Ajustes'}</h1><p class="sub">${DEMO?'Modo prueba: los datos se quedan en este teléfono.':'Entraste como '+esc(S.cfg.email)}</p>
 ${DEMO?`<label for="u">Tu nombre</label><input id="u" value="${esc(S.cfg.user)}" placeholder="Ej. Eduardo" autocomplete="name">`:`<input id="u" type="hidden" value="${esc(S.cfg.user)}">`}
 <label>¿En qué almacén estás?</label><div class="tiles" id="almT">${S.alms.map(a=>`<button class="tile" data-alm="${esc(a)}" aria-pressed="${a===S.cfg.alm}">${esc(a)}${S.almInfo&&S.almInfo[a]?`<small>${esc(S.almInfo[a])}</small>`:''}</button>`).join('')}</div>
@@ -190,7 +191,7 @@ ${DEMO?'<p class="note">Los almacenes de prueba son de ejemplo; los reales salen
 const tokOk=()=>S.tok&&S.tokExp>Date.now()/1000+60;
 function jwt(t){const p=t.split('.')[1].replace(/-/g,'+').replace(/_/g,'/');return JSON.parse(decodeURIComponent(escape(atob(p))))}
 function gis(){return window.google?.accounts?Promise.resolve():new Promise((ok,ko)=>{const s=document.createElement('script');s.src='https://accounts.google.com/gsi/client';s.onload=ok;s.onerror=ko;document.head.appendChild(s)})}
-async function login(msg){app.innerHTML=`<header><div class="brand">Almacén<small>Mente Fria</small></div></header><h1>Entra con tu cuenta de Mente Fria</h1><p class="sub">${esc(msg||'Usa tu correo @'+DOMINIO+'.')}</p><div id="gbtn" style="min-height:48px"></div>`;layer.innerHTML='';
+async function login(msg){app.innerHTML=`<div id="mflogo"><img src="${LOGO}" alt="Mente Fria"></div><header><div class="brand">Almacén<small>Mente Fria</small></div></header><h1>Entra con tu cuenta de Mente Fria</h1><p class="sub">${esc(msg||'Usa tu correo @'+DOMINIO+'.')}</p><div id="gbtn" style="min-height:48px"></div>`;layer.innerHTML='';
 try{await gis();google.accounts.id.initialize({client_id:CLIENT_ID,callback:onCred,auto_select:true,hd:DOMINIO,itp_support:true});google.accounts.id.renderButton(document.getElementById('gbtn'),{theme:'filled_black',size:'large',shape:'pill',text:'signin_with',locale:'es',width:300});google.accounts.id.prompt()}
 catch(e){document.getElementById('gbtn').textContent='No se pudo cargar el acceso de Google. Revisa la conexión.'}}
 function onCred(r){const p=jwt(r.credential);if(p.hd!==DOMINIO)return login('Esa cuenta no es de Mente Fria. Usa tu correo @'+DOMINIO+'.');
