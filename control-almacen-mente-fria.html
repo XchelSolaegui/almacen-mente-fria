@@ -79,11 +79,24 @@ input,select{width:100%;font:500 17px/1.3 inherit;color:var(--ink);background:va
 .lbl.bar .row1{display:flex;justify-content:space-between;gap:2mm;align-items:baseline}
 .lbl .x{position:absolute;top:0;right:0;width:28px;height:28px;border:0;background:rgba(255,255,255,.85);border-radius:0 2mm 0 2mm;cursor:pointer;font-size:16px}
 .grande .lbl{width:66.6mm;height:25.4mm;border-radius:0}
+/* hoja de conteo */
+.hc{background:#fff;color:#0e1013;font-family:aileron,"Helvetica Neue",Helvetica,Arial,sans-serif;padding:6mm;border:1px solid #d9dde2;border-radius:6px;font-size:10pt}
+.hc-h{display:flex;justify-content:space-between;align-items:flex-start;gap:6mm;border-bottom:1.5px solid #0e1013;padding-bottom:3mm}
+.hc-h img{height:10mm}.hc-h h3{font-size:16pt;font-weight:400;letter-spacing:-.4px;margin:2mm 0 0}
+.hc-q{display:flex;gap:2mm;align-items:center;font:600 9pt ui-monospace,Menlo,monospace}.hc-q svg{width:20mm;height:20mm}
+.hc-i{display:grid;grid-template-columns:1fr 1fr 1fr;gap:2mm 6mm;margin:3mm 0;font-size:9.5pt}.hc-i b{font-weight:600}
+.hc-n{background:#f7f9fa;border-left:3px solid #5b9bd5;padding:2mm 3mm;font-size:9pt;margin-bottom:3mm}
+.hc table{width:100%;border-collapse:collapse}.hc th{font-size:8pt;text-transform:uppercase;letter-spacing:.8px;text-align:left;border-bottom:1px solid #0e1013;padding:1.5mm 1mm}
+.hc td{border-bottom:1px solid #d9dde2;padding:0 1mm;height:10mm;font-size:9.5pt}.hc td.k{font-size:8pt;color:#3a3f45;font-family:ui-monospace,Menlo,monospace}
+.hc td.bx{width:26mm}.hc td.bx div{border:1.5px solid #0e1013;height:8mm;border-radius:1mm}.hc td.nt{width:40mm}.hc td.nt div{border-bottom:1px dotted #8a929c;height:6mm}
+.hc thead{display:table-header-group}.hc tr{break-inside:avoid}
+.hc-f{display:grid;grid-template-columns:2fr 1fr 1fr;gap:4mm 6mm;margin-top:6mm;font-size:9pt}.hc-f div{border-bottom:1px solid #0e1013;padding-top:7mm}
 #printroot{display:none}
 @media print{html,body{margin:0;padding:0;background:#fff!important;height:auto!important}
 body>*:not(#printroot){display:none!important}
 #printroot{display:grid;gap:1mm;align-content:start}
 #printroot.chica{grid-template-columns:repeat(4,50mm);grid-auto-rows:25mm}
+#printroot.hoja{display:block}#printroot.hoja .hc{border:0;border-radius:0;padding:0}
 #printroot.grande{grid-template-columns:repeat(3,66.6mm);grid-auto-rows:25.4mm}
 #printroot .lbl{border:.2mm dashed #b7bdc6;border-radius:0;box-sizing:border-box;break-inside:avoid;page-break-inside:avoid;overflow:hidden;margin:0}
 #printroot.chica .lbl{width:50mm;height:25mm}#printroot.grande .lbl{width:66.6mm;height:25.4mm}}
@@ -163,6 +176,7 @@ app.innerHTML=head()+`<h1>¿Qué vas a hacer?</h1><p class="sub">Toca una opció
 <button class="big b-in" data-go="entrada">${I.in}<div><b>Recibir</b><span>Llegó mercancía al almacén</span></div></button>
 <button class="big b-out" data-go="salida">${I.out}<div><b>Sacar</b><span>Sale mercancía del almacén</span></div></button>
 <button class="big b-stock" data-go="existencias">${I.stock}<div><b>Ver qué hay</b><span>Existencias por almacén</span></div></button>
+<button class="btn ghost" data-go="conteo" style="margin-top:4px;margin-bottom:10px">Hoja de conteo (papel)</button>
 <button class="btn ghost" data-go="etiquetas" style="margin-top:4px">Imprimir etiquetas${S.lbl&&S.lbl.length?' ('+S.lbl.length+')':''}</button>
 ${S.pend.length&&!DEMO?`<p class="pend">${S.pend.length} movimiento(s) guardados en este teléfono, falta enviarlos a la hoja. <button class="btn small ghost" data-act="sync">Enviar ahora</button></p>`:''}
 <h2>Últimos movimientos</h2>${last.length?`<ul class="list">${last.map(m=>`<li class="item"><div class="t"><b>${m.tipo==='ENTRADA'?'Entrada':'Salida'} · ${esc(m.folio)}</b><small>${esc(m.fecha)} ${esc(m.hora)} · ${m.lineas.reduce((a,l)=>a+l.cant,0)} pieza(s) · ${esc(m.motivo)}</small></div></li>`).join('')}</ul>`:'<p class="note">Aún no hay movimientos en este teléfono.</p>'}`;layer.innerHTML=''}
@@ -294,6 +308,34 @@ async function lblGen(){const c=bySku(document.getElementById('lsku').value),n=M
 toast('Generando números de control…');const ss=await nuevasSeries(c,n);ss.forEach(s=>S.lbl.push({sku:c.sku,serie:s,n:1}));save();toast(n+' número(s) de control listos');etiquetas()}
 function lblPrint(){const t=(S.lblCfg||{}).tam==='grande';const pr=document.getElementById('print'),root=document.getElementById('printroot');if(!pr||!pr.querySelector('.lbl'))return toast('Todavía se están cargando los códigos',true);root.className=t?'grande':'chica';root.innerHTML=pr.innerHTML;root.querySelectorAll('.x').forEach(e=>e.remove());document.getElementById('pagesize').textContent='@page{size:letter;margin:6mm}';
 try{window.print()}catch(e){toast('No se pudo abrir la impresión',true)}}
+/* ---- hoja de conteo ---- */
+const MODOS=[['hoy','Lo que toca hoy','Según el calendario'],['equipos','Solo equipos','Tinas, motores, saunas'],['consumibles','Solo consumibles','Toallas, filtros'],['accesorios','Solo accesorios','Y refacciones'],['todo','Todo el almacén','Inventario completo']];
+const CATF=p=>['Accesorio','Refacción'].includes(p)?'accesorios':(p==='Consumible'?'consumibles':'equipos');
+function conteo(){F=null;const m=S.cntModo||'hoy';
+app.innerHTML=head()+`<h1>Hoja de conteo</h1><p class="sub">Para contar en papel en ${esc(S.cfg.alm)}. Se imprime, se llena a mano y se le toma foto.</p>
+<div class="tiles">${MODOS.map(([v,t,s])=>`<button class="tile" data-act="cntModo" data-v="${v}" aria-pressed="${m===v}">${t}<small>${s}</small></button>`).join('')}</div>
+<div id="hojaBox">${S.hoja?'':'<p class="note">Elige qué contar y toca Generar hoja.</p>'}</div>`
++foot(`<button class="btn ghost" data-act="cntGen">Generar hoja</button><button class="btn" data-act="cntPrint" ${S.hoja?'':'disabled'}>Imprimir</button>`,true);
+if(S.hoja)pintarHoja()}
+async function cntGen(){const m=S.cntModo||'hoy';let j;
+if(!DEMO&&tokOk()){try{toast('Armando la hoja…');j=await api({accion:'hojaConteo',almacen:S.cfg.alm,modo:m})}catch(e){if(e.message==='auth')return login('Tu sesión venció. Entra de nuevo.');return toast('No se pudo conectar con la hoja',true)}if(!j.ok)return toast(j.error||'Error',true)}
+else{const d=new Date(),t=now();j={folio:'CNT-'+t.k+'-P',fecha:pad(d.getDate())+'/'+pad(d.getMonth()+1)+'/'+d.getFullYear(),items:S.cat.filter(c=>m==='todo'||m==='hoy'||CATF(c.pieza)===m)}}
+if(!j.items.length)return toast('No hay nada pendiente de contar hoy en este almacén');
+S.hoja={folio:j.folio,fecha:j.fecha,alm:S.cfg.alm,modo:m,items:j.items};save();conteo()}
+async function pintarHoja(){const H=S.hoja,box=document.getElementById('hojaBox');if(!box)return;
+try{await libs()}catch(e){}
+const modo=(MODOS.find(x=>x[0]===H.modo)||[])[1]||'';
+box.innerHTML=`<p class="note">Hoja ${esc(H.folio)} · ${H.items.length} producto(s)</p><div id="print" class="hoja"><div class="hc">
+<div class="hc-h"><div><img src="${LOGO}" alt="Mente Fria"><h3>Hoja de conteo</h3></div><div class="hc-q">${typeof qrcode==='function'?qrSvg(H.folio):''}<span>${esc(H.folio)}</span></div></div>
+<div class="hc-i"><span><b>Almacén:</b> ${esc(H.alm)}</span><span><b>Fecha:</b> ${esc(H.fecha)}</span><span><b>Qué se cuenta:</b> ${esc(modo)}</span></div>
+<div class="hc-n">Cuenta lo que ves en físico. Escribe el número claro dentro del cuadro. Si no hay ninguno, escribe <b>0</b>. No dejes cuadros vacíos. Si una pieza está dañada o sin etiqueta, anótalo en Notas.</div>
+<table><thead><tr><th>#</th><th>Producto</th><th>SKU</th><th>Unidad</th><th>Cantidad</th><th>Notas</th></tr></thead><tbody>
+${H.items.map((c,i)=>`<tr><td>${i+1}</td><td>${esc(label(c))}</td><td class="k">${esc(c.sku)}</td><td>${esc((c.uni||'Pieza'))}</td><td class="bx"><div></div></td><td class="nt"><div></div></td></tr>`).join('')}
+</tbody></table>
+<div class="hc-f"><div>Contó (nombre y firma)</div><div>Hora inicio</div><div>Hora fin</div><div>Revisó (Operaciones)</div><div></div><div></div></div>
+</div></div>`}
+function cntPrint(){const pr=document.getElementById('print'),root=document.getElementById('printroot');if(!pr)return;root.className='hoja';root.innerHTML=pr.innerHTML;
+document.getElementById('pagesize').textContent='@page{size:letter;margin:10mm}';try{window.print()}catch(e){toast('No se pudo abrir la impresión',true)}}
 /* ---- cierre y envío ---- */
 function close(){const f=F,t=now(),pre=f.tipo==='ENTRADA'?'ENT':'SAL';
 const mv={folio:`${pre}-${t.k}-${Math.random().toString(36).slice(2,4).toUpperCase()}`,tipo:f.tipo,fecha:t.f,hora:t.h,usuario:S.cfg.user,correo:S.cfg.email||'',almacen:S.cfg.alm,
@@ -314,7 +356,7 @@ const read=()=>{if(!F)return;const v=id=>document.getElementById(id)?.value;if(v
 for(const k of ['ped','fped','adu','fac','guia','pais','frac'])if(v('d-'+k)!==undefined)F.doc[k]=v('d-'+k)};
 const render=()=>F?(F.tipo==='SALIDA'?pasoSalida():pasoEntrada()):home();
 document.addEventListener('click',e=>{const o=e.target.closest('[data-qn]');if(o&&F){askQty(+o.dataset.qn);return}const b=e.target.closest('button');if(!b)return;const d=b.dataset;
-if(d.go){read();({home,salida,entrada,existencias,etiquetas,ajustes:()=>ajustes()})[d.go]();return}
+if(d.go){read();({home,salida,entrada,existencias,etiquetas,conteo,ajustes:()=>ajustes()})[d.go]();return}
 if(d.alm!==undefined){S.cfg.alm=d.alm;document.querySelectorAll('[data-alm]').forEach(x=>x.setAttribute('aria-pressed',x===b));return}
 if(d.mot){read();F.motivo=d.mot;if(d.mot!=='Traspaso')F.destino='';pasoSalida();return}
 if(d.oc){F.oc=d.oc;F.motivo='';pasoEntrada();return}
@@ -335,6 +377,7 @@ case 'closeSheet':layer.innerHTML='';break;
 case 'serOk':{const s=document.getElementById('ser').value.trim();if(!s){toast('Falta el número de serie',true);break}layer.innerHTML='';addLine(bySku(d.sku),s);break}
 case 'serNo':{const c=bySku(d.sku);layer.innerHTML='';toast('Asignando número de control…');nuevasSeries(c,1).then(s=>{addLine(c,s[0]);toast('Número de control '+s[0]+'. Imprime su etiqueta al cerrar.')});break}
 case 'lblEntrada':S.lbl=(S.lbl||[]).concat(S.lastLbl||[]);S.lastLbl=null;save();etiquetas();break;
+case 'cntModo':S.cntModo=d.v;S.hoja=null;save();conteo();break;case 'cntGen':cntGen();break;case 'cntPrint':cntPrint();break;
 case 'lblAdd':lblAdd();break;case 'lblGen':lblGen();break;case 'lblPrint':lblPrint();break;case 'lblClear':S.lbl=[];save();etiquetas();break;
 case 'lblType':S.lblCfg=Object.assign(S.lblCfg||{},{tipo:d.v});save();etiquetas();break;case 'lblSize':S.lblCfg=Object.assign(S.lblCfg||{},{tam:d.v});save();etiquetas();break;
 case 'qnOk':{const n=Math.floor(+document.getElementById('qn').value);if(!(n>0)){toast('Escribe una cantidad mayor a 0',true);break}F.lineas[+d.i].cant=n;layer.innerHTML='';render();break}
