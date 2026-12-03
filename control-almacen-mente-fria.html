@@ -67,7 +67,24 @@ input,select{width:100%;font:500 17px/1.3 inherit;color:var(--ink);background:va
 .toast.bad{background:var(--heat);color:#fff}
 .pend{font-size:14px;color:var(--heat)}
 @media(prefers-reduced-motion:no-preference){.toast{animation:dn .25s ease-out}@keyframes dn{from{transform:translate(-50%,-12px);opacity:0}}}
+/* etiquetas */
+#print{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.lbl{width:50mm;height:25mm;background:#fff;color:#0e1013;border:1px solid #d9dde2;border-radius:2mm;display:flex;gap:2mm;padding:1.6mm;font-family:aileron,"Helvetica Neue",Helvetica,Arial,sans-serif;overflow:hidden;position:relative}
+.lbl .qr{width:21.5mm;height:21.5mm;flex:none}.lbl .qr svg{width:100%;height:100%;display:block}
+.lbl .tx{display:flex;flex-direction:column;justify-content:space-between;min-width:0;flex:1}
+.lbl .mk{font-size:5.5pt;letter-spacing:1px;text-transform:uppercase;font-weight:600}
+.lbl .nm{font-size:7.5pt;font-weight:600;line-height:1.1}.lbl .sb{font-size:6pt;line-height:1.15;color:#3a3f45}
+.lbl .sr{font-size:7.5pt;font-weight:600;font-family:ui-monospace,Menlo,monospace;word-break:break-all}
+.lbl.bar{flex-direction:column;gap:.6mm}.lbl.bar .bc{height:11mm}.lbl.bar .bc svg{width:100%;height:100%;display:block}
+.lbl.bar .row1{display:flex;justify-content:space-between;gap:2mm;align-items:baseline}
+.lbl .x{position:absolute;top:0;right:0;width:28px;height:28px;border:0;background:rgba(255,255,255,.85);border-radius:0 2mm 0 2mm;cursor:pointer;font-size:16px}
+.carta .lbl{width:66.6mm;height:25.4mm;border-radius:0}
+@media print{body *{visibility:hidden!important}#print,#print *{visibility:visible!important}#print{position:absolute;left:0;top:0;margin:0;gap:0}
+#print .x{display:none}.lbl{border:0;border-radius:0;break-inside:avoid;page-break-inside:avoid}
+#print.termica .lbl{page-break-after:always;break-after:page}
+#print.carta{display:grid;grid-template-columns:repeat(3,66.6mm);grid-auto-rows:25.4mm;column-gap:3mm;row-gap:0}}
 </style>
+<style id="pagesize"></style>
 </head>
 <body>
 <div class="wrap" id="app"><p>Cargando…</p></div>
@@ -140,6 +157,7 @@ app.innerHTML=head()+`<h1>¿Qué vas a hacer?</h1><p class="sub">Toca una opció
 <button class="big b-in" data-go="entrada">${I.in}<div><b>Recibir</b><span>Llegó mercancía al almacén</span></div></button>
 <button class="big b-out" data-go="salida">${I.out}<div><b>Sacar</b><span>Sale mercancía del almacén</span></div></button>
 <button class="big b-stock" data-go="existencias">${I.stock}<div><b>Ver qué hay</b><span>Existencias por almacén</span></div></button>
+<button class="btn ghost" data-go="etiquetas" style="margin-top:4px">Imprimir etiquetas${S.lbl&&S.lbl.length?' ('+S.lbl.length+')':''}</button>
 ${S.pend.length&&!DEMO?`<p class="pend">${S.pend.length} movimiento(s) guardados en este teléfono, falta enviarlos a la hoja. <button class="btn small ghost" data-act="sync">Enviar ahora</button></p>`:''}
 <h2>Últimos movimientos</h2>${last.length?`<ul class="list">${last.map(m=>`<li class="item"><div class="t"><b>${m.tipo==='ENTRADA'?'Entrada':'Salida'} · ${esc(m.folio)}</b><small>${esc(m.fecha)} ${esc(m.hora)} · ${m.lineas.reduce((a,l)=>a+l.cant,0)} pieza(s) · ${esc(m.motivo)}</small></div></li>`).join('')}</ul>`:'<p class="note">Aún no hay movimientos en este teléfono.</p>'}`;layer.innerHTML=''}
 function ajustes(first){app.innerHTML=`<header><div class="brand">Almacén<small>Mente Fria</small></div></header>
@@ -229,13 +247,52 @@ try{await loadLib();cam=new Html5Qrcode('reader');await cam.start({facingMode:'e
 catch(e){const m=document.getElementById('camMsg');if(m)m.textContent='La cámara no está disponible aquí. Usa “Foto del código”, el lector de barras o “Elegir de lista”.'}}
 async function stopCam(){try{if(cam){await cam.stop();cam.clear()}}catch(e){}cam=null;layer.innerHTML=''}
 async function photo(file){if(!file)return;try{await loadLib();const h=new Html5Qrcode('reader-tmp');const t=await h.scanFile(file,false);handleCode(t)}catch(e){beep(false);toast('No se pudo leer el código en la foto.',true)}}
+/* ---- etiquetas ---- */
+async function nuevasSeries(c,n){if(!DEMO&&tokOk()){try{const j=await api({accion:'series',sku:c.sku,equipo:label(c),n});if(j.ok)return j.series}catch(e){}}
+const b=Date.now().toString(36).toUpperCase();return Array.from({length:n},(_,i)=>'MF-L'+b+(n>1?'-'+(i+1):''))}
+function libs(){const load=src=>new Promise((ok,ko)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=ko;document.head.appendChild(s)});
+return Promise.all([window.qrcode?1:load('https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js'),window.JsBarcode?1:load('https://cdnjs.cloudflare.com/ajax/libs/jsbarcode/3.11.6/JsBarcode.all.min.js')])}
+const codeOf=l=>l.serie?l.sku+'|'+l.serie:l.sku;
+function qrSvg(t){try{const q=qrcode(0,'M');q.addData(t);q.make();return q.createSvgTag({cellSize:4,margin:0,scalable:true})}catch(e){return ''}}
+function lblHtml(l,i){const c=bySku(l.sku)||{nom:l.sku,pieza:'',color:''},cfg=S.lblCfg||{},t=codeOf(l),sub=[c.pieza&&!GEN.includes(c.pieza)?c.pieza:'',c.color].filter(Boolean).join(' · ');
+const x=`<button class="x" data-lx="${i}" aria-label="Quitar">×</button>`;
+if(cfg.tipo==='barras')return `<div class="lbl bar">${x}<div class="row1"><span class="mk">Mente Fria</span><span class="sb">${esc(l.sku)}</span></div><div class="nm">${esc(c.nom)}${sub?' · '+esc(sub):''}</div><div class="bc"><svg data-bc="${esc(t)}"></svg></div><div class="sr">${esc(l.serie||l.sku)}</div></div>`;
+return `<div class="lbl">${x}<div class="qr">${qrSvg(t)}</div><div class="tx"><span class="mk">Mente Fria</span><span class="nm">${esc(c.nom)}</span><span class="sb">${esc(sub)}</span><span class="sb">${esc(l.sku)}</span>${l.serie?`<span class="sr">${esc(l.serie)}</span>`:''}</div></div>`}
+function expand(){const out=[];(S.lbl||[]).forEach((l,i)=>{for(let k=0;k<(l.n||1);k++)out.push([l,i])});return out}
+async function etiquetas(){F=null;S.lbl=S.lbl||[];const cfg=S.lblCfg=S.lblCfg||{tipo:'qr',tam:'termica'};
+app.innerHTML=head()+`<h1>Etiquetas</h1><p class="sub">Elige qué etiquetar, revisa y manda a imprimir.</p>
+<label for="lsku">Producto</label><select id="lsku">${GRUPOS.map(([g,f])=>`<optgroup label="${g}">${S.cat.filter(f).map(c=>`<option value="${esc(c.sku)}">${esc(label(c))}</option>`).join('')}</optgroup>`).join('')}</select>
+<div id="lopts"></div>
+<label>Tipo de código</label><div class="tiles"><button class="tile" data-act="lblType" data-v="qr" aria-pressed="${cfg.tipo!=='barras'}">QR<small>Lo lee la cámara del celular</small></button><button class="tile" data-act="lblType" data-v="barras" aria-pressed="${cfg.tipo==='barras'}">Código de barras<small>Para lector de mano</small></button></div>
+<label>Papel</label><div class="tiles"><button class="tile" data-act="lblSize" data-v="termica" aria-pressed="${cfg.tam!=='carta'}">Etiquetadora<small>Rollo 50 × 25 mm</small></button><button class="tile" data-act="lblSize" data-v="carta" aria-pressed="${cfg.tam==='carta'}">Hoja carta<small>30 etiquetas por hoja</small></button></div>
+<h2>${expand().length} etiqueta(s) por imprimir</h2>${S.lbl.length?'':'<p class="note">Todavía no agregas etiquetas.</p>'}<div id="print" class="${cfg.tam==='carta'?'carta':'termica'}"><p class="note">Cargando códigos…</p></div>
+${S.lbl.length?'<button class="btn small ghost" data-act="lblClear">Vaciar lista</button>':''}`+foot(`<button class="btn" data-act="lblPrint" ${S.lbl.length?'':'disabled'}>Imprimir</button>`,true);
+lopts();try{await libs()}catch(e){document.getElementById('print').innerHTML='<p class="warn">No se pudieron cargar los códigos. Revisa la conexión.</p>';return}
+const pr=document.getElementById('print');if(!pr)return;pr.innerHTML=expand().map(([l,i])=>lblHtml(l,i)).join('');
+pr.querySelectorAll('svg[data-bc]').forEach(s=>{try{JsBarcode(s,s.dataset.bc,{format:'CODE128',displayValue:false,margin:0,height:40,width:1.4})}catch(e){}})}
+function lopts(){const sel=document.getElementById('lsku');if(!sel)return;const c=bySku(sel.value),o=document.getElementById('lopts');
+o.innerHTML=c&&c.serie?`<p class="note">Este equipo lleva número de serie: una etiqueta por pieza.</p>
+<label for="lser">Series que ya trae <i>(una por renglón, puedes escanearlas)</i></label><textarea id="lser" rows="3" style="width:100%;font:500 17px/1.3 inherit;border:1px solid var(--field);border-radius:6px;padding:12px;background:var(--bg);color:var(--ink)"></textarea>
+<button class="btn small" data-act="lblAdd" style="margin-top:8px">Agregar estas series</button>
+<label for="lgen">¿No trae etiqueta? Genera números de control</label><div class="code"><input id="lgen" type="number" inputmode="numeric" min="1" max="200" value="1"><button class="btn small" data-act="lblGen">Generar</button></div>`
+:`<label for="lqty">¿Cuántas etiquetas?</label><div class="code"><input id="lqty" type="number" inputmode="numeric" min="1" max="300" value="1"><button class="btn small" data-act="lblAdd">Agregar</button></div>`}
+function lblAdd(){const c=bySku(document.getElementById('lsku').value);if(!c)return;
+if(c.serie){const ss=(document.getElementById('lser').value||'').split(/\n+/).map(s=>s.trim()).filter(Boolean);if(!ss.length)return toast('Escribe o escanea al menos una serie',true);ss.forEach(s=>{const [a,b]=s.split('|');S.lbl.push({sku:c.sku,serie:(b||a).trim(),n:1})})}
+else{const n=Math.floor(+document.getElementById('lqty').value);if(!(n>0))return toast('Escribe una cantidad',true);S.lbl.push({sku:c.sku,serie:'',n:Math.min(n,300)})}
+save();toast('Agregado');etiquetas()}
+async function lblGen(){const c=bySku(document.getElementById('lsku').value),n=Math.floor(+document.getElementById('lgen').value);if(!c||!(n>0&&n<=200))return toast('Escribe de 1 a 200',true);
+toast('Generando números de control…');const ss=await nuevasSeries(c,n);ss.forEach(s=>S.lbl.push({sku:c.sku,serie:s,n:1}));save();toast(n+' número(s) de control listos');etiquetas()}
+function lblPrint(){const t=(S.lblCfg||{}).tam==='carta';document.getElementById('pagesize').textContent=t?'@page{size:letter;margin:12.7mm 5mm}':'@page{size:50mm 25mm;margin:0}';
+try{window.print()}catch(e){toast('No se pudo abrir la impresión',true)}}
 /* ---- cierre y envío ---- */
 function close(){const f=F,t=now(),pre=f.tipo==='ENTRADA'?'ENT':'SAL';
 const mv={folio:`${pre}-${t.k}-${Math.random().toString(36).slice(2,4).toUpperCase()}`,tipo:f.tipo,fecha:t.f,hora:t.h,usuario:S.cfg.user,correo:S.cfg.email||'',almacen:S.cfg.alm,
 motivo:f.tipo==='ENTRADA'?(f.oc?'Importación':f.motivo):f.motivo,referencia:f.oc||f.ref,destino:f.destino||'',ubicacion:f.ubic||'',
 doc:f.tipo==='ENTRADA'&&f.oc?f.doc:null,diferencias:f.oc?difs():[],lineas:f.lineas.map(l=>({sku:l.sku,equipo:label(bySku(l.sku)),serie:l.serie,cant:l.cant}))};
 S.movs.push(mv);S.pend.push(mv.folio);save();sync().then(()=>pullEx(true));
-app.innerHTML=`<div class="okbig">${I.ok}<p class="f">${f.tipo==='ENTRADA'?'Entrada cerrada':'Salida cerrada'}</p><p class="sub">Folio ${esc(mv.folio)}<br>${tot()} pieza(s)</p></div>`+foot(`<button class="btn" data-go="home">Terminar</button>`);F=null}
+S.lastLbl=f.tipo==='ENTRADA'?f.lineas.map(l=>({sku:l.sku,serie:l.serie,n:1})):null;save();
+app.innerHTML=`<div class="okbig">${I.ok}<p class="f">${f.tipo==='ENTRADA'?'Entrada cerrada':'Salida cerrada'}</p><p class="sub">Folio ${esc(mv.folio)}<br>${tot()} pieza(s)</p></div>
+${S.lastLbl?'<button class="btn cold" data-act="lblEntrada">Imprimir etiquetas de lo que llegó</button>':''}`+foot(`<button class="btn" data-go="home">Terminar</button>`);F=null}
 async function sync(){if(DEMO||!S.pend.length||!tokOk())return;for(const folio of [...S.pend]){const mv=S.movs.find(m=>m.folio===folio);if(!mv){S.pend=S.pend.filter(x=>x!==folio);continue}
 try{const j=await api({accion:'movimiento',mv});if(j.ok)S.pend=S.pend.filter(x=>x!==folio)}catch(e){break}}
 save();if(!F&&app.querySelector('.b-in'))home()}
@@ -247,7 +304,7 @@ const read=()=>{if(!F)return;const v=id=>document.getElementById(id)?.value;if(v
 for(const k of ['ped','fped','adu','fac','guia','pais','frac'])if(v('d-'+k)!==undefined)F.doc[k]=v('d-'+k)};
 const render=()=>F?(F.tipo==='SALIDA'?pasoSalida():pasoEntrada()):home();
 document.addEventListener('click',e=>{const o=e.target.closest('[data-qn]');if(o&&F){askQty(+o.dataset.qn);return}const b=e.target.closest('button');if(!b)return;const d=b.dataset;
-if(d.go){read();({home,salida,entrada,existencias,ajustes:()=>ajustes()})[d.go]();return}
+if(d.go){read();({home,salida,entrada,existencias,etiquetas,ajustes:()=>ajustes()})[d.go]();return}
 if(d.alm!==undefined){S.cfg.alm=d.alm;document.querySelectorAll('[data-alm]').forEach(x=>x.setAttribute('aria-pressed',x===b));return}
 if(d.mot){read();F.motivo=d.mot;if(d.mot!=='Traspaso')F.destino='';pasoSalida();return}
 if(d.oc){F.oc=d.oc;F.motivo='';pasoEntrada();return}
@@ -255,6 +312,7 @@ if(d.min){F.oc=null;F.motivo=d.min;pasoEntrada();return}
 if(d.pk){layer.innerHTML='';handleCode(d.pk);return}
 if(d.del!==undefined){F.lineas.splice(+d.del,1);render();return}
 if(d.qn!==undefined){askQty(+d.qn);return}
+if(d.lx!==undefined){S.lbl.splice(+d.lx,1);save();etiquetas();return}
 if(d.q!==undefined){const l=F.lineas[+d.q];l.cant+=+d.d;if(l.cant<1)F.lineas.splice(+d.q,1);render();return}
 switch(d.act){
 case 'next':read();F.paso++;render();break;
@@ -263,7 +321,10 @@ case 'code':handleCode(document.getElementById('code').value);break;
 case 'cam':openCam();break;case 'stopCam':stopCam();break;case 'pick':pick();break;
 case 'closeSheet':layer.innerHTML='';break;
 case 'serOk':{const s=document.getElementById('ser').value.trim();if(!s){toast('Falta el número de serie',true);break}layer.innerHTML='';addLine(bySku(d.sku),s);break}
-case 'serNo':layer.innerHTML='';addLine(bySku(d.sku),'SIN-SERIE-'+Date.now().toString(36).toUpperCase());break;
+case 'serNo':{const c=bySku(d.sku);layer.innerHTML='';toast('Asignando número de control…');nuevasSeries(c,1).then(s=>{addLine(c,s[0]);toast('Número de control '+s[0]+'. Imprime su etiqueta al cerrar.')});break}
+case 'lblEntrada':S.lbl=(S.lbl||[]).concat(S.lastLbl||[]);S.lastLbl=null;save();etiquetas();break;
+case 'lblAdd':lblAdd();break;case 'lblGen':lblGen();break;case 'lblPrint':lblPrint();break;case 'lblClear':S.lbl=[];save();etiquetas();break;
+case 'lblType':S.lblCfg=Object.assign(S.lblCfg||{},{tipo:d.v});save();etiquetas();break;case 'lblSize':S.lblCfg=Object.assign(S.lblCfg||{},{tam:d.v});save();etiquetas();break;
 case 'qnOk':{const n=Math.floor(+document.getElementById('qn').value);if(!(n>0)){toast('Escribe una cantidad mayor a 0',true);break}F.lineas[+d.i].cant=n;layer.innerHTML='';render();break}
 case 'close':close();break;case 'sync':if(!tokOk()){login('Tu sesión venció. Entra de nuevo para enviar.');break}sync().then(()=>toast(S.pend.length?'Sin conexión con la hoja, se reintenta después':'Enviado'));break;
 case 'pull':pull();break;
@@ -271,7 +332,7 @@ case 'logout':S.tok='';S.cfg.email='';S.cfg.user='';S.cfg.alm='';save();try{goog
 case 'saveCfg':{const u=document.getElementById('u').value.trim();if(!u||!S.cfg.alm){toast(DEMO?'Pon tu nombre y elige almacén':'Elige tu almacén',true);break}S.cfg.user=u;save();home();break}}});
 document.addEventListener('keydown',e=>{if(e.key!=='Enter')return;if(e.target.id==='code'){handleCode(e.target.value);e.preventDefault()}if(e.target.id==='qn'){e.preventDefault();document.querySelector('[data-act=qnOk]').click()}if(e.target.id==='ser'){e.preventDefault();document.querySelector('[data-act=serOk]').click()}});
 document.addEventListener('input',e=>{if(e.target.id==='flt')document.getElementById('pl').innerHTML=pickRows(e.target.value);if(e.target.id==='dest'||e.target.id==='ref'){read();const n=document.querySelector('[data-act=next]');if(n&&F.tipo==='SALIDA')n.disabled=!(F.motivo&&(F.motivo!=='Traspaso'||F.destino))}});
-document.addEventListener('change',e=>{if(e.target.id==='dest'){read();pasoSalida()}if(e.target.id==='photo')photo(e.target.files[0])});
+document.addEventListener('change',e=>{if(e.target.id==='lsku')lopts();if(e.target.id==='dest'){read();pasoSalida()}if(e.target.id==='photo')photo(e.target.files[0])});
 window.addEventListener('online',sync);
 home();sync();
 }
