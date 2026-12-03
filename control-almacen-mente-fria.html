@@ -116,37 +116,35 @@ const API_URL='https://script.google.com/macros/s/AKfycbyo_eoozOCL_dVwOdsn52cULg
 const DOMINIO='mentefria.com';
 const DEMO=!CLIENT_ID||!API_URL; // sin configurar = modo prueba, todo se queda en el teléfono
 const CAT0=[
-{sku:'MF-ONE-NEG',nom:'MF ONE',pieza:'Equipo completo',color:'Negro',serie:1,min:2},
-{sku:'MF-ONE-BLA',nom:'MF ONE',pieza:'Equipo completo',color:'Blanco',serie:1,min:1},
-{sku:'MF-TWO-TINA-NEG',nom:'MF TWO',pieza:'Tina',color:'Negro',serie:1,min:1},
-{sku:'MF-TWO-TINA-BLA',nom:'MF TWO',pieza:'Tina',color:'Blanco',serie:1,min:1},
-{sku:'MF-TWO-MOT',nom:'MF TWO',pieza:'Motor externo',color:'',serie:1,min:2},
-{sku:'MF-STEEL',nom:'MF Steel Barrel',pieza:'Equipo completo',color:'Acero',serie:1,min:0},
-{sku:'ESS-HOR-TINA-NEG',nom:'MF Horizon Premium',pieza:'Tina inflable',color:'Negro',serie:1,min:1},
-{sku:'ESS-HOR-TINA-BLA',nom:'MF Horizon Premium',pieza:'Tina inflable',color:'Blanco',serie:1,min:1},
-{sku:'ESS-HOR-MOT-NEG',nom:'MF Horizon Premium',pieza:'Motor Premium',color:'Negro',serie:1,min:1},
-{sku:'ESS-HOR-MOT-BLA',nom:'MF Horizon Premium',pieza:'Motor Premium',color:'Blanco',serie:1,min:1},
-{sku:'ESS-BAR-TINA-NEG',nom:'MF Barrel Premium',pieza:'Tina inflable',color:'Negro',serie:1,min:1},
-{sku:'ESS-BAR-MOT-NEG',nom:'MF Barrel Premium',pieza:'Motor Premium',color:'Negro',serie:1,min:1},
-{sku:'SAU-01-INT',nom:'Sauna 01 Interior',pieza:'Sauna',color:'Cedro',serie:1,min:0},
-{sku:'SAU-03-INT',nom:'Sauna 03 Interior',pieza:'Sauna',color:'Cedro',serie:1,min:0},
-{sku:'SAU-03-EXT',nom:'Sauna 03 Exterior',pieza:'Sauna',color:'Cedro',serie:1,min:0},
-{sku:'SAU-05-INT',nom:'Sauna 05 Interior',pieza:'Sauna',color:'Cedro',serie:1,min:0},
-{sku:'SAU-05-EXT',nom:'Sauna 05 Exterior',pieza:'Sauna',color:'Cedro',serie:1,min:0},
-{sku:'ACC-DECK-NEG',nom:'MF ONE Pro Deck',pieza:'Accesorio',color:'Negro',serie:0,min:3},
-{sku:'ACC-FILT-3',nom:'Filtros MF ONE (paquete de 3)',pieza:'Consumible',color:'',serie:0,min:20},
-{sku:'ACC-TAPETE',nom:'Tapete',pieza:'Accesorio',color:'',serie:0,min:0},
-{sku:'ACC-BASE-DREN',nom:'Base de drenaje',pieza:'Accesorio',color:'',serie:0,min:0},
-{sku:'ACC-CHAROLA',nom:'Charola',pieza:'Accesorio',color:'',serie:0,min:0},
-{sku:'ACC-TAPA',nom:'Tapa',pieza:'Accesorio',color:'',serie:0,min:0}];
-const ALM0=['Bodega CDMX','Showroom','En tránsito'];
-const OC0=[{oc:'OC-0003',prov:'Proveedor MF TWO',nota:'2 negras y 2 blancas, tina y motor por separado',lineas:[{sku:'MF-TWO-TINA-NEG',cant:2},{sku:'MF-TWO-TINA-BLA',cant:2},{sku:'MF-TWO-MOT',cant:4}]}];
-const MOT_OUT=[['Entrega a cliente','Lo recoge o se lo llevamos'],['Envío por paquetería','Sale con guía'],['Traspaso','A otro almacén nuestro'],['Servicio o garantía','Sale a reparación o cambio'],['Consumo en servicio','Toallas, filtros usados con cliente'],['Showroom o muestra','Exhibición, evento'],['Merma o baja','Dañado, no se puede vender']];
-const MOT_IN=[['Devolución de cliente','Regresa un equipo'],['Compra nacional','Sin pedimento'],['Regresa de servicio','Vuelve de reparación'],['Ajuste de conteo','Sobró al contar']];
+{sku:'ONE-BLK',nom:'MF One Negro',pieza:'Equipo completo',color:'Negro',serie:1,min:2},
+{sku:'ONE-WHT',nom:'MF One Blanco',pieza:'Equipo completo',color:'Blanco',serie:1,min:1},
+{sku:'TIN-ACE',nom:'MF Steel Barrel',pieza:'Equipo completo',color:'',serie:1,min:0},
+{sku:'TIN-HOR-BLK',nom:'Tina MF Horizon Negro',pieza:'Tina',color:'Negro',serie:1,min:1},
+{sku:'TIN-HOR-WHT',nom:'Tina MF Horizon Blanco',pieza:'Tina',color:'Blanco',serie:1,min:1},
+{sku:'TIN-BAR-BLK',nom:'Tina MF Barrel Negro',pieza:'Tina',color:'Negro',serie:1,min:1},
+{sku:'TIN-TWO-BLK',nom:'Tina MF Two Negro',pieza:'Tina',color:'Negro',serie:1,min:1},
+{sku:'TIN-TWO-WHT',nom:'Tina MF Two Blanco',pieza:'Tina',color:'Blanco',serie:1,min:1},
+{sku:'MOT-PRE-BLK',nom:'Motor Premium Negro',pieza:'Motor',color:'Negro',serie:1,min:2},
+{sku:'MOT-PRE-WHT',nom:'Motor Premium Blanco',pieza:'Motor',color:'Blanco',serie:1,min:1},
+{sku:'MOT-PRO-BLK',nom:'Motor Pro Negro',pieza:'Motor',color:'Negro',serie:1,min:0},
+{sku:'SAU-03-ESS',nom:'Sauna 03 Essentials',pieza:'Sauna',color:'',serie:1,min:0},
+{sku:'ACC-PRODECK-NEG',nom:'ProDeck Negro',pieza:'Accesorio',color:'Negro',serie:0,min:3},
+{sku:'ACC-CHAROLA-ONE',nom:'Charola MF One',pieza:'Accesorio',color:'',serie:0,min:0},
+{sku:'ACC-BASE-DREN-ONE',nom:'Base de drenaje MF One',pieza:'Accesorio',color:'',serie:0,min:0},
+{sku:'FIL-ONE',nom:'Filtros MF One',pieza:'Consumible',color:'',serie:0,min:20,uni:'Paquete'},
+{sku:'CON-TOALLA',nom:'Toalla',pieza:'Consumible',color:'',serie:0,min:0},
+{sku:'HUUM-REF-SP0018',nom:'Perilla de puerta (SP0018)',pieza:'Refacción',color:'',serie:0,min:0}];
+const ALM0=['Vista Hermosa 1','Vista Hermosa 2','Toluca (tercerizada)','Devoluciones y reparaciones'];
+const OC0=[{oc:'OC-0003',prov:'JD Pump',nota:'Embarque sep 2026 · Proforma PI26090172 (MF Two)',lineas:[{sku:'TIN-TWO-BLK',cant:2},{sku:'TIN-TWO-WHT',cant:2},{sku:'MOT-PRE-BLK',cant:2},{sku:'MOT-PRE-WHT',cant:2}]}];
+// Nombres iguales al ERP (Sistema Mente Fria). [nombre, explicación, a dónde va / de dónde viene]
+const ST_TALLER='Taller / reparación',ST_EVENTO='Eventos',ST_CLIENTE='En cliente';
+const MOT_OUT=[['Venta','Entrega o envío de un pedido (PED)',ST_CLIENTE],['Traslado','A otro de nuestros almacenes','alm'],['Envío a taller','Sale a reparación',ST_TALLER],['Reemplazo de garantía','Cambio de equipo a un cliente',ST_CLIENTE],['Salida a evento','Exhibición o evento',ST_EVENTO],['Consumo en servicio','Toallas o filtros usados con cliente',''],['Merma','Dañado, no se puede vender','']];
+const MOT_IN=[['Devolución de cliente','Regresa de un cliente',''],['Retorno de taller','Vuelve reparado',ST_TALLER],['Regreso de evento','Vuelve de exhibición o evento',ST_EVENTO],['Compra nacional','Sin orden de compra',''],['Ajuste de conteo','Sobró al contar','']];
+const motOut=m=>MOT_OUT.find(x=>x[0]===m)||[],motIn=m=>MOT_IN.find(x=>x[0]===m)||[];
 const COLORS={Negro:'#0e1013',Blanco:'#fff',Acero:'linear-gradient(135deg,#edeff2,#9aa1ab,#d6dbe1)',Cedro:'#a0522d'};
 const KEY='mf-almacen-v1';
 let S={cfg:{user:'',alm:'',email:''},tok:'',tokExp:0,movs:[],pend:[],cat:CAT0,alms:ALM0,ocs:OC0};
-try{const v=JSON.parse(localStorage.getItem(KEY)||'null');if(v)S=Object.assign(S,v,{cat:v.cat||CAT0,alms:v.alms||ALM0,ocs:v.ocs||OC0})}catch(e){}
+try{const v=JSON.parse(localStorage.getItem(KEY)||'null');if(v){const viejo=(v.cat||[]).some(c=>/^(MF-|ESS-)/.test(c.sku));S=Object.assign(S,v,{cat:!viejo&&v.cat||CAT0,alms:!viejo&&v.alms||ALM0,ocs:!viejo&&v.ocs||OC0})}}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 let F=null;// flujo en curso
 const app=document.getElementById('app'),layer=document.getElementById('layer');
@@ -157,7 +155,7 @@ const now=()=>{const d=new Date();return{f:`${d.getFullYear()}-${pad(d.getMonth(
 const dot=c=>`<span class="dot" style="background:${COLORS[c.color]||'var(--panel)'}"></span>`;
 const LOGO='data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIzMTYyLjM1NzE4NTgwODc3OTQiIGhlaWdodD0iMTQzMi41Mjc4ODk5ODExNjciIHZpZXdCb3g9IjAgMCAzMTYyLjM1NzE4NTgwODc3OTQgMTQzMi41Mjc4ODk5ODExNjciPjxnIHRyYW5zZm9ybT0ic2NhbGUoOC4xMTc4NTkyOTA0Mzg5NjYpIHRyYW5zbGF0ZSgxMCwgMTApIj48ZyB0cmFuc2Zvcm09Im1hdHJpeCgxLjY2ODc2NDg5MDY0OTMxNDQsMCwwLDEuNjY4NzY0ODkwNjQ5MzE0NCwyMDcuNTY4Mzk4NTMyNDIwOSwtNS4zMDE1MzcyMjU4NjczNDMpIiBmaWxsPSIjMDAwIj48cGF0aCBkPSJNNiw1Ny43YzAuOSw0LjksNS41LDE0LjgsMy41LDkuMWMtMy40LTkuNy00LTEzLTQuMi0yMy4yQzUuMSw0OC43LDUuMSw1Mi41LDYsNTcuN3oiLz48cGF0aCBkPSJNOTQsMzkuNWMwLjEsMC4yLDAuMSwwLjQsMC4yLDAuNkM5NC4xLDM5LjksOTQsMzkuNyw5NCwzOS41eiIvPjxwYXRoIGQ9Ik05NC4yLDQwLjJjMC4xLDAuNCwwLjMsMC45LDAuNCwxLjNDOTQuNCw0MSw5NC4zLDQwLjYsOTQuMiw0MC4yeiIvPjxwYXRoIGQ9Ik03LjgsNDcuOGMwLDAuMSwwLDAuMiwwLDAuM0M3LjksNDgsNy45LDQ3LjksNy44LDQ3LjhMNy44LDQ3Ljh6Ii8+PHBhdGggZD0iTTUuMiw0My40TDUuMiw0My40YzAsMC4xLDAsMC4xLDAsMC4yQzUuMiw0My41LDUuMiw0My40LDUuMiw0My40eiIvPjxwYXRoIGQ9Ik0xMS43LDYxLjFjLTEuMS00LTEuOC03LjktMi0xMS42QzkuOCw1My41LDEwLjUsNTcuNCwxMS43LDYxLjF6Ii8+PHBhdGggZD0iTTUwLjIsOTQuMmMxLjIsMC4xLDIuNSwwLjEsMy44LDBjLTAuNiwwLTEuMiwwLTEuOCwwYzAuMywwLDAuNSwwLDAuOSwwYzAuNiwwLDEuMiwwLDEuOCwwICBjMC40LDAsMC45LTAuMSwxLjMtMC4xYy0wLjQsMC0wLjcsMC0xLjEsMGMtMS41LDAtMi45LDAuMS00LjIsMC4xQzQ5LjksOTQuMSw0OSw5NCw0OCw5My45YzAuNiwwLjEsMS4yLDAuMiwxLjgsMC4zICBjLTAuMSwwLTAuMywwLTAuNCwwYzAuMiwwLDAuNCwwLDAuNiwwQzUwLjEsOTQuMiw1MC4xLDk0LjIsNTAuMiw5NC4yQzUwLjEsOTQuMiw1MC4xLDk0LjIsNTAuMiw5NC4yeiIvPjxwYXRoIGQ9Ik05MS44LDY4LjVjLTEuMywyLTIuMSwzLjUtMyw1YzAuNS0wLjcsMC45LTEuNCwxLjMtMkM5MC44LDcwLjYsOTEuMyw2OS42LDkxLjgsNjguNXoiLz48cGF0aCBkPSJNNjMuNyw5MmMtNSwxLjEtMTAuMiwxLjQtMTUuNCwwLjlDNTMuOSw5My43LDU5LDkzLjQsNjMuNyw5MnoiLz48cGF0aCBkPSJNOTEuMiw3NS4xYzQuMS02LjYsNi4zLTE0LjYsNS44LTI0Yy0wLjUtNy44LTAuNi0wLjItMC43LDQuM2MwLTAuMiwwLTAuNSwwLTAuNyAgYzAuMS0yLjgtMC4xLTUuNy0wLjYtOC41YzAuMSwwLjksMC4zLDEuOCwwLjQsMi43YzAuMiwxLjUsMC4yLDMsMC4yLDQuNUM5Ni4xLDQ3LjYsOTUsNDIsOTMsMzcuMWMwLjQsMC44LDAuNywxLjYsMSwyLjQgIGMtMS4yLTMuNS0yLjgtNi43LTQuNy05LjVjLTQuOS03LjQtMTIuNC0xMi44LTIyLjUtMTUuM2M2LjcsMi42LDEyLjYsNS45LDE3LjQsMTAuM2M3LjUsOC45LDExLjEsMTcuMSwxMS4yLDI2LjUgIGMtMC4xLTEuMS0wLjItMi4yLTAuNC0zLjZjLTItMTQuMSwxLjEsNi4zLTEuNCwxNmMtMC40LDEuNS0xLDMtMS43LDQuNWMwLjMtMC41LDAuNi0wLjksMS0xLjRoMGMwLDAsMCwwLDAsMGwxLjItMi4zICBjMS4xLTIuMSwxLjctNC42LDIuMS03LjNjLTAuOCw3LjgtMy43LDE0LjUtOC4yLDIwLjFjMS44LTIuNiwzLjQtNS41LDQuNC04LjZjMCwwLDAsMC4xLDAsMC4xYzAuNS0xLTAuNSwwLjMtMiwyLjYgIGMtMC44LDEuNC0xLjYsMi43LTIuNSwzLjljLTAuMSwwLjEtMC4yLDAuMy0wLjQsMC40YzAuNi0wLjgsMS4xLTEuNiwxLjUtMi40Yy0wLjcsMS0xLjQsMi4xLTIuMiwzLjFDNzkuOSw4NCw3Mi40LDg5LjYsNjMuNyw5MiAgYzIuOC0wLjYsNS41LTEuNSw4LTIuNmMtMTAuMiw1LjEtMjAuOSw1LjQtMzAuNSwyLjJjMi4zLDAuNiw0LjcsMSw3LjEsMS4zYy0xLjMtMC4yLTIuNi0wLjQtNC0wLjhjLTQuMi0xLTgtMi41LTExLjQtNC4zICBjLTAuNy0wLjQtMS41LTAuOS0yLjItMS40Yy01LjEtMy42LTkuOC04LjQtMTMuOC0xNGMtMS4xLTEuNi0yLTMuNC0yLjktNS4xQzkuNSw1Ni4xLDkuNiw0Mi41LDEzLjksMjljMC40LTAuOSwwLjktMS45LDEuNC0yLjggIGMwLjUtMC45LDItMy4yLDMuNi01LjRjMC45LTAuNywxLjgtMS40LDIuOS0yLjFjLTAuNiwwLTEuMSwwLTEuNSwwLjFjMCwwLDAsMCwwLDBjNS43LTEuNyw2LjUtMS43LDMuNi0yLjNjNC40LTAuNCw2LjktMy40LDQuNi0xICBjLTMuNCwzLjQsMS45LTAuNywzLjgtMi4yYzEtMC40LDIuMi0wLjksMi42LTEuM2MwLjItMC4yLDAuNC0wLjMsMC41LTAuNWMxLjQsMC42LDIuMi0xLjQsMi4zLTMuMmMyLjItNC42LTAuMS01LjUtMy4zLTUgIGMwLDAsMCwwLDAsMGMwLDAsMCwwLDAsMEMzMy4yLDMuNCwzMiwzLjcsMzAuOSw0Yy0wLjksMC4zLTEuOCwwLjUtMi41LDFjLTMsMS45LTE0LjksMTAuOC0xMS40LDEwLjFjLTEuMSwxLTIuMywyLjEtMi42LDIuNSAgYzAuMS0wLjEsMC4yLTAuMiwwLjMtMC4yQzE0LDE4LjIsMTMsMTkuMiwxMi41LDIwYy01LjgsOS4zLTAuMyw0LjQsMi43LDAuM2MwLjItMC4xLDAuNi0wLjEsMS0wLjNjMC4xLDAsMC4xLDAsMC4yLTAuMSAgYy0wLjEsMC4xLTAuMiwwLjEtMC4zLDAuMmMtMy4zLDMuNy03LjYsMTEuNC0xMCwxN2MwLjUtMi40LDEtNC43LDEuNC03LjNDMS43LDQwLjEsMy45LDUxLjEsNi43LDYyLjFDNC44LDU0LDQuNCw1MS43LDUuMiw0My40ICBjMC4xLTEuNCwwLjMtMi44LDAuNS00YzUuNi01LjEsMi43LTkuOCwxMS42LTE3LjRDMTEuMywzMSw5LDM5LjksOS43LDQ5LjZjLTAuMy02LjcsMS0xMy42LDQuMS0yMC41Yy00LDExLjgtNC42LDI0LjUtMC45LDM1LjYgIGMtMC41LTEuMi0wLjktMi4zLTEuMy0zLjVjMC41LDEuOSwxLjEsMy44LDEuOCw1LjhjLTAuMy0wLjUtMC41LTAuOS0wLjgtMS40bDIuMyw0LjljMSwyLjEsMi4xLDQuMSwzLjQsNS45ICBjLTAuNy0wLjktMS40LTEuOC0yLjItMi43YzIuNCwzLjQsNC4yLDUuNiw2LjIsNy42YzEuNCwxLjUsMi44LDIuOCw0LjMsNGMwLjcsMC42LDEuNCwxLjEsMi4yLDEuOGM4LjYsNS4zLDE3LjEsOC40LDI1LjgsOC4zICBjLTYuOCwwLjQtMTMuNS0wLjktMjAuNC00LjVDMTEuNSw3OC45LDQuOSw1My45LDExLjgsMzAuMmMtMywxMC4xLTMuOSwxNC4xLTIuNSwyNC43YzEuOCwxNC4yLTEtMy0xLjQtNi44YzAuNiw5LjgsMi45LDE4LDYuNCwyNC42ICBjLTAuNi0wLjktMS4yLTEuOC0xLjctMi42QzkuNCw2My41LDcuNyw1Niw3LjcsNDcuOGMwLjEtNy43LDQuMy0xNy45LTAuMS03LjhsMCwwYzAsMCwwLDAsMCwwYzAsMCwwLDAsMCwwaDBjMCwwLDAsMCwwLDAgIGMtMi40LDIuOC0yLjIsOS41LTEuNywxMi45YzEuNiwxMi4zLDcsMjAuOCwxMS4xLDI1LjdjMy4yLDQuMyw3LDcuOCwxMS4yLDEwLjVjLTMuNS0yLjEtNi42LTQuNS05LjgtOGMtMS45LTItOC4xLTExLjQtNy43LTEwLjQgIGM0LjMsMTIuNCwxNy4xLDIxLjcsMjkuNiwyNC43YzIwLjIsNC45LDM5LjQtMi4xLDQ5LjctMTguMkM5MC40LDc2LjUsOTAuOCw3NS44LDkxLjIsNzUuMXogTTI2LjksMTMuN2MtMC4yLDAuMi0wLjUsMC40LTAuOCwwLjUgIEMyNi40LDE0LDI2LjYsMTMuOSwyNi45LDEzLjd6IE0yOC44LDEyLjFDMjguOCwxMiwyOC44LDEyLDI4LjgsMTIuMUMyOC44LDEyLDI4LjgsMTIuMSwyOC44LDEyLjFDMjguOCwxMi4xLDI4LjgsMTIuMSwyOC44LDEyLjF6ICAgTTI0LDExLjNDMjIuMyw5LjksMjgsOC44LDI0LDExLjNMMjQsMTEuM3ogTTM1LjUsMTEuMkMzNyw5LjksMzYuMiwxMS4xLDM1LjUsMTEuMkwzNS41LDExLjJ6IE0xNCwyOC42TDE0LDI4LjYgIEMxNCwyOC42LDE0LDI4LjYsMTQsMjguNkMxNCwyOC42LDE0LDI4LjYsMTQsMjguNnogTTg0LjIsNzkuN2MwLjUtMC42LDEtMS4xLDEuNC0xLjZjLTEuNSwyLTIuOSwzLjctMy45LDQuNiAgYy0wLjMsMC4zLTAuNiwwLjUtMC45LDAuOEM4MS4zLDgyLjgsODIuNCw4MS42LDg0LjIsNzkuN3ogTTQ5LjQsOTQuMWMtNC43LTAuMy05LTEuNC0xMy4yLTMuM2MzLjgsMS42LDcuNywyLjYsMTEuOCwzICBjLTMuNy0wLjYtNy40LTEuOC0xMC44LTMuNWMwLjksMC4zLDEuOCwwLjYsMi43LDAuOWM0LjksMS44LDEwLjEsMi44LDE1LjIsMi44YzAuNCwwLDAuOCwwLDEuMSwwYzAsMCwwLDAtMC4xLDBjMC4xLDAsMC4zLDAsMC40LDAgIGMwLjMsMCwwLjYsMCwwLjgsMGMtMC44LDAuMS0xLjcsMC4xLTIuNSwwLjFjLTAuMywwLTAuNiwwLTAuOSwwYzEuMiwwLDIuNC0wLjEsMy42LTAuMmMxLjEsMCwyLTAuMSwyLjgtMC4xICBjLTMuNCwwLjYtNi44LDAuNy0xMC4xLDAuM2MwLDAtMC4xLDAtMC4xLDBDNDYuNSw5NC4yLDQ3LjIsOTQuMiw0OS40LDk0LjF6IE02OS4zLDkxLjhjMC4xLDAsMC4yLTAuMSwwLjQtMC4xICBjLTAuMywwLjEtMC42LDAuMi0wLjksMC4zQzY5LDkxLjksNjkuMSw5MS45LDY5LjMsOTEuOHogTTgzLDg0LjZjLTEuNSwxLjUtMy4xLDIuOC00LjcsNGMtNC45LDMuMy0xMC44LDUuNi0xNy42LDYuNSAgQzU1LjIsOTUuOCw1MCw5NS43LDQ1LDk0LjhDNTguNCw5Nyw3Mi44LDkzLjMsODMsODQuNnogTTcuMiw0OS4xYzAsMS4yLDAuMSwyLjUsMC4zLDMuOUM4LDU3LjcsOSw2MiwxMC4zLDY2ICBDOC4xLDYxLjMsNy4xLDU2LjUsNy4yLDQ5LjF6IE01MSw5NmM5LjUsMC40LDE5LTIuMSwyNy03LjJDNzAuNSw5NC4xLDYxLjQsOTYuNyw1MSw5NnoiLz48cGF0aCBkPSJNOTUuMiw0NC4xYzAsMC4xLDAuMSwwLjMsMC4xLDAuNEM5NS4zLDQ0LjMsOTUuMyw0NC4yLDk1LjIsNDQuMXoiLz48cGF0aCBkPSJNOTUuMyw0NC41YzAuMSwwLjYsMC4yLDEuMSwwLjMsMS43Qzk1LjYsNDUuNiw5NS40LDQ1LDk1LjMsNDQuNXoiLz48cGF0aCBkPSJNOTQuNiw0MS41YzAuMiwwLjksMC41LDEuNywwLjcsMi42Qzk1LDQzLjIsOTQuOCw0Mi4zLDk0LjYsNDEuNXoiLz48L2c+PGcgdHJhbnNmb3JtPSJtYXRyaXgoMi44Nzk4MDQ5NzgzODU1MTgsMCwwLDIuODc5ODA0OTc4Mzg1NTE4LC00LjIwNDUxNTcyMTU5ODIwMyw2Ljc1NzkwMTY3OTU5OTE0NykiIGZpbGw9IiMwMDAiPjxwYXRoIGQ9Ik0xNS4yMiAyMCBsLTEuODggMCBsMCAtOC40OCBjMCAtMC40MiAwLjA0IC0yLjI0IDAuMDQgLTMuNTggbC0wLjA0IDAgbC00LjA0IDEyLjA2IGwtMS45MiAwIGwtNC4wNCAtMTIuMDQgbC0wLjA0IDAgYzAgMS4zMiAwLjA0IDMuMTQgMC4wNCAzLjU2IGwwIDguNDggbC0xLjg4IDAgbDAgLTE0LjM2IGwyLjc4IDAgbDQuMSAxMi4xNCBsMC4wNCAwIGw0LjA4IC0xMi4xNCBsMi43NiAwIGwwIDE0LjM2IHogTTI4Ljk4IDE4LjI4IGwwIDEuNzIgbC0xMC42IDAgbDAgLTE0LjM2IGwxMC40NiAwIGwwIDEuNzIgbC04LjUyIDAgbDAgNC40IGw3Ljg2IDAgbDAgMS43MiBsLTcuODYgMCBsMCA0LjggbDguNjYgMCB6IE00MS4wNCAxNy4yNDAwMDAwMDAwMDAwMDIgbDAgLTExLjYgbDEuODggMCBsMCAxNC4zNiBsLTIuMTggMCBsLTcuMyAtMTEuNiBsLTAuMDQgMCBsMCAxMS42IGwtMS44OCAwIGwwIC0xNC4zNiBsMi4zIDAgbDcuMTggMTEuNiBsMC4wNCAwIHogTTQ0LjcyIDcuMzU5OTk5OTk5OTk5OTk5IGwwIC0xLjcyIGwxMS42NiAwIGwwIDEuNzIgbC00Ljg2IDAgbDAgMTIuNjQgbC0xLjk0IDAgbDAgLTEyLjY0IGwtNC44NiAwIHogTTY4Ljk3OTk5OTk5OTk5OTk5IDE4LjI4IGwwIDEuNzIgbC0xMC42IDAgbDAgLTE0LjM2IGwxMC40NiAwIGwwIDEuNzIgbC04LjUyIDAgbDAgNC40IGw3Ljg2IDAgbDAgMS43MiBsLTcuODYgMCBsMCA0LjggbDguNjYgMCB6Ii8+PC9nPjxnIHRyYW5zZm9ybT0ibWF0cml4KDQuNDYxNzgxNDY1Njg3ODk3LDAsMCw0LjQ2MTc4MTQ2NTY4Nzg5NywtNy42NzQyNjQyNDg2MzU3NzUsNDguODM1NTUzMTI5MjMyMzUyKSIgZmlsbD0iIzAwMCI+PHBhdGggZD0iTTMuNjYgMTMuNDggbDAgNi41MiBsLTEuOTQgMCBsMCAtMTQuMzYgbDkuOTQgMCBsMCAxLjcyIGwtOCAwIGwwIDQuNCBsNy4wNCAwIGwwIDEuNzIgbC03LjA0IDAgeiBNMTUuOTIwMDAwMDAwMDAwMDAyIDEzLjg0IGwwIDYuMTYgbC0xLjk0IDAgbDAgLTE0LjM2IGw2LjY0IDAgYzIuMzYgMCA0LjcyIDAuODIgNC43MiAzLjg2IGMwIDIuMTIgLTEuMDggMi45IC0yIDMuNDQgYzAuODIgMC4zNCAxLjY0IDAuNyAxLjcyIDIuNyBsMC4xMiAyLjYgYzAuMDIgMC44IDAuMTIgMS4xIDAuNzIgMS40NCBsMCAwLjMyIGwtMi4zOCAwIGMtMC4yOCAtMC44OCAtMC4zNCAtMy4wNiAtMC4zNCAtMy42IGMwIC0xLjE4IC0wLjI0IC0yLjU2IC0yLjU2IC0yLjU2IGwtNC43IDAgeiBNMTUuOTIwMDAwMDAwMDAwMDAyIDcuMzAwMDAwMDAwMDAwMDAxIGwwIDQuODggbDQuNSAwIGMxLjQyIDAgMi45MiAtMC4zNiAyLjkyIC0yLjQ4IGMwIC0yLjIyIC0xLjYyIC0yLjQgLTIuNTggLTIuNCBsLTQuODQgMCB6IE0zMC40MiA1LjY0MDAwMDAwMDAwMDAwMSBsMCAxNC4zNiBsLTEuOTQgMCBsMCAtMTQuMzYgbDEuOTQgMCB6IE00MS43NiAxNS44MiBsLTUuNzYgMCBsLTEuNSA0LjE4IGwtMiAwIGw1LjQgLTE0LjM2IGwyLjIgMCBsNS4yIDE0LjM2IGwtMi4xMiAwIHogTTM2LjYgMTQuMSBsNC40NiAwIGwtMi4xMiAtNi4zMiBsLTAuMDQgMCB6Ii8+PC9nPjwvZz48L3N2Zz4=';
 const GEN=['Equipo completo','Accesorio','Consumible','Refacción','Sauna'];
-const label=c=>c?`${c.nom}${c.pieza&&!GEN.includes(c.pieza)?' · '+c.pieza:''}${c.color?' · '+c.color:''}`:'(no está en catálogo)';
+const label=c=>c?`${c.nom}${c.color&&!String(c.nom).toLowerCase().includes(c.color.toLowerCase())?' · '+c.color:''}`:'(no está en catálogo)';
 const GRUPOS=[['Equipos',c=>!['Accesorio','Consumible','Refacción'].includes(c.pieza)],['Consumibles',c=>c.pieza==='Consumible'],['Accesorios y refacciones',c=>['Accesorio','Refacción'].includes(c.pieza)]];
 const I={in:'<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M8 20l16-10 16 10v20H8z"/><path d="M24 14v16m-7-7l7 7 7-7"/></svg>',
 out:'<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M8 20l16-10 16 10v20H8z"/><path d="M24 32V18m-7 7l7-7 7 7"/></svg>',
@@ -166,7 +164,7 @@ ok:'<svg viewBox="0 0 96 96"><circle cx="48" cy="48" r="46" fill="#2f8f5b"/><pat
 function toast(t,bad){document.querySelectorAll('.toast').forEach(x=>x.remove());const d=document.createElement('div');d.className='toast'+(bad?' bad':'');d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),2600)}
 function beep(ok){try{navigator.vibrate&&navigator.vibrate(ok?60:[80,60,80]);const a=new (window.AudioContext||window.webkitAudioContext)(),o=a.createOscillator();o.frequency.value=ok?1200:300;o.connect(a.destination);o.start();o.stop(a.currentTime+.12)}catch(e){}}
 function stock(){const m={};for(const mv of S.movs)for(const l of mv.lineas){const add=(alm,q)=>{const k=alm+'|'+l.sku;m[k]=(m[k]||0)+q};
-if(mv.tipo==='ENTRADA')add(mv.almacen,l.cant);else{add(mv.almacen,-l.cant);if(mv.destino)add(mv.destino,l.cant)}}return m}
+if(mv.tipo==='ENTRADA'){add(mv.almacen,l.cant);if(mv.origen)add(mv.origen,-l.cant)}else{add(mv.almacen,-l.cant);if(mv.destino&&mv.destino!=='En cliente')add(mv.destino,l.cant)}}return m}
 function head(){return `<div id="mflogo"><img src="${LOGO}" alt="Mente Fria"></div><header><div class="brand">Almacén<small>Mente Fria</small></div><button class="chip" data-go="ajustes">${esc(S.cfg.user||'¿Quién eres?')}<br><small>${esc(S.cfg.alm||'Elige almacén')}</small></button></header>`}
 function foot(main,back){layer.innerHTML='';return `<div class="foot"><div class="in">${back?`<button class="btn ghost" data-act="back">Atrás</button>`:''}${main}</div></div>`}
 function steps(n,t){return `<div class="steps">${Array.from({length:t},(_,i)=>`<i class="${i<n?'on':''}"></i>`).join('')}</div>`}
@@ -180,7 +178,7 @@ app.innerHTML=head()+`<h1>¿Qué vas a hacer?</h1><p class="sub">Toca una opció
 <button class="btn ghost" data-go="conteo" style="margin-top:4px;margin-bottom:10px">Hoja de conteo (papel)</button>
 <button class="btn ghost" data-go="etiquetas" style="margin-top:4px">Imprimir etiquetas${S.lbl&&S.lbl.length?' ('+S.lbl.length+')':''}</button>
 ${S.pend.length&&!DEMO?`<p class="pend">${S.pend.length} movimiento(s) guardados en este teléfono, falta enviarlos a la hoja. <button class="btn small ghost" data-act="sync">Enviar ahora</button></p>`:''}
-<h2>Últimos movimientos</h2>${last.length?`<ul class="list">${last.map(m=>`<li class="item"><div class="t"><b>${m.tipo==='ENTRADA'?'Entrada':'Salida'} · ${esc(m.folio)}</b><small>${esc(m.fecha)} ${esc(m.hora)} · ${m.lineas.reduce((a,l)=>a+l.cant,0)} pieza(s) · ${esc(m.motivo)}</small></div></li>`).join('')}</ul>`:'<p class="note">Aún no hay movimientos en este teléfono.</p>'}`;layer.innerHTML=''}
+<h2>Últimos movimientos</h2>${last.length?`<ul class="list">${last.map(m=>`<li class="item"><div class="t"><b>${m.tipo==='ENTRADA'?'Entrada':'Salida'} · ${esc(m.num||(DEMO?m.folio:'por enviar'))}</b><small>${esc(m.fecha)} ${esc(m.hora)} · ${m.lineas.reduce((a,l)=>a+l.cant,0)} pieza(s) · ${esc(m.motivo)}</small></div></li>`).join('')}</ul>`:'<p class="note">Aún no hay movimientos en este teléfono.</p>'}`;layer.innerHTML=''}
 function ajustes(first){app.innerHTML=`<div id="mflogo"><img src="${LOGO}" alt="Mente Fria"></div><header><div class="brand">Almacén<small>Mente Fria</small></div></header>
 <h1>${first?'Antes de empezar':'Ajustes'}</h1><p class="sub">${DEMO?'Modo prueba: los datos se quedan en este teléfono.':'Entraste como '+esc(S.cfg.email)}</p>
 ${DEMO?`<label for="u">Tu nombre</label><input id="u" value="${esc(S.cfg.user)}" placeholder="Ej. Eduardo" autocomplete="name">`:`<input id="u" type="hidden" value="${esc(S.cfg.user)}">`}
@@ -208,25 +206,25 @@ ${GRUPOS.map(([g,f])=>{const rs=rows.filter(r=>f(r.c));return rs.length?`<h2>${g
 /* ---- salida ---- */
 function salida(){F={tipo:'SALIDA',paso:1,motivo:'',ref:'',destino:'',lineas:[]};pasoSalida()}
 function pasoSalida(){const f=F;
-if(f.paso===1){app.innerHTML=head()+steps(1,3)+`<h1>¿Para qué sale?</h1><div class="tiles">${MOT_OUT.map(([t,s])=>`<button class="tile" data-mot="${esc(t)}" aria-pressed="${f.motivo===t}">${esc(t)}<small>${esc(s)}</small></button>`).join('')}</div>
-${f.motivo==='Traspaso'?`<label for="dest">¿A qué almacén va?</label><select id="dest"><option value="">Elige…</option>${S.alms.filter(a=>a!==S.cfg.alm).map(a=>`<option ${a===f.destino?'selected':''}>${esc(a)}</option>`).join('')}</select>`:''}
-<label for="ref">Pedido o guía <i>(si lo tienes)</i></label><input id="ref" value="${esc(f.ref)}" placeholder="Ej. PED-0574">`+foot(`<button class="btn" data-act="next" ${f.motivo&&(f.motivo!=='Traspaso'||f.destino)?'':'disabled'}>Siguiente</button>`,true);return}
+if(f.paso===1){app.innerHTML=head()+steps(1,3)+`<h1>¿Para qué sale?</h1><div class="tiles">${MOT_OUT.map(([t,s,d])=>`<button class="tile" data-mot="${esc(t)}" aria-pressed="${f.motivo===t}">${esc(t)}<small>${esc(s)}</small></button>`).join('')}</div>
+${f.motivo==='Traslado'?`<label for="dest">¿A qué almacén va?</label><select id="dest"><option value="">Elige…</option>${S.alms.filter(a=>a!==S.cfg.alm).map(a=>`<option ${a===f.destino?'selected':''}>${esc(a)}</option>`).join('')}</select>`:''}
+<label for="ref">${f.motivo==='Venta'||f.motivo==='Reemplazo de garantía'?'Pedido <i>(PED-…)</i>':'Pedido, guía o nota <i>(si lo tienes)</i>'}</label><input id="ref" value="${esc(f.ref)}" placeholder="Ej. PED-0589">`+foot(`<button class="btn" data-act="next" ${f.motivo&&(f.motivo!=='Traslado'||f.destino)?'':'disabled'}>Siguiente</button>`,true);return}
 if(f.paso===2){app.innerHTML=head()+steps(2,3)+`<h1>Escanea lo que sale</h1><p class="sub">Equipos: una pieza a la vez. Toallas y filtros: toca el número para escribir cuántos.</p>${scanUI()}${listUI()}`+foot(`<button class="btn" data-act="next" ${f.lineas.length?'':'disabled'}>Revisar (${tot()})</button>`,true);focusCode();return}
 const m=stock();const hay=sku=>{const v=exQty(sku,S.cfg.alm);return v!==null&&v!==undefined?v:(m[S.cfg.alm+'|'+sku]||0)};const falta=f.lineas.filter(l=>hay(l.sku)<l.cant);
-app.innerHTML=head()+steps(3,3)+`<h1>Revisa y cierra</h1><p class="sub">${esc(f.motivo)}${f.destino?' → '+esc(f.destino):''}${f.ref?' · '+esc(f.ref):''}</p>
+app.innerHTML=head()+steps(3,3)+`<h1>Revisa y cierra</h1><p class="sub">${esc(f.motivo)}${(f.destino||motOut(f.motivo)[2])?' → '+esc(f.destino||motOut(f.motivo)[2]):''}${f.ref?' · '+esc(f.ref):''}</p>
 ${falta.length?`<div class="warn">No hay existencia registrada de: ${falta.map(l=>esc(label(bySku(l.sku)))).join(', ')}. Puedes cerrar igual; oficina lo revisa.</div>`:''}${listUI(true)}`+foot(`<button class="btn" data-act="close">Cerrar salida</button>`,true)}
 /* ---- entrada ---- */
 function entrada(){F={tipo:'ENTRADA',paso:1,oc:null,motivo:'',ref:'',doc:{pais:'China'},ubic:'',lineas:[]};pasoEntrada()}
 function pasoEntrada(){const f=F;
-if(f.paso===1){app.innerHTML=head()+steps(1,4)+`<h1>¿De dónde viene?</h1><p class="sub">Órdenes de importación abiertas:</p>
+if(f.paso===1){app.innerHTML=head()+steps(1,4)+`<h1>¿De dónde viene?</h1><p class="sub">Órdenes de compra abiertas (OC):</p>
 ${S.ocs.map(o=>`<button class="tile" style="width:100%;margin-bottom:10px" data-oc="${esc(o.oc)}" aria-pressed="${f.oc===o.oc}"><b>${esc(o.oc)}</b> · ${o.lineas.reduce((a,l)=>a+l.cant,0)} piezas<small>${esc(o.nota)}</small></button>`).join('')}
-<p class="sub" style="margin-top:16px">O sin orden de importación:</p><div class="tiles">${MOT_IN.map(([t,s])=>`<button class="tile" data-min="${esc(t)}" aria-pressed="${!f.oc&&f.motivo===t}">${esc(t)}<small>${esc(s)}</small></button>`).join('')}</div>`
+<p class="sub" style="margin-top:16px">O sin orden de compra:</p><div class="tiles">${MOT_IN.map(([t,s,o])=>`<button class="tile" data-min="${esc(t)}" aria-pressed="${!f.oc&&f.motivo===t}">${esc(t)}<small>${esc(s)}</small></button>`).join('')}</div>`
 +foot(`<button class="btn" data-act="next" ${f.oc||f.motivo?'':'disabled'}>Siguiente</button>`,true);return}
 if(f.paso===2){const d=f.doc,imp=!!f.oc;app.innerHTML=head()+steps(2,4)+`<h1>Papeles de la entrada</h1><p class="sub">${imp?'Copia los datos del pedimento y la factura. Si no los tienes, déjalos vacíos: oficina los completa.':'Anota la referencia, si la hay.'}</p>
 ${imp?`<label for="d-ped">Número de pedimento <i>(15 dígitos)</i></label><input id="d-ped" inputmode="numeric" value="${esc(d.ped||'')}" placeholder="26 47 3456 6001234">
 <div class="row"><div><label for="d-fped">Fecha de pedimento</label><input id="d-fped" type="date" value="${esc(d.fped||'')}"></div><div><label for="d-adu">Aduana</label><input id="d-adu" value="${esc(d.adu||'')}" placeholder="Ej. Manzanillo"></div></div>
-<label for="d-fac">Factura del proveedor</label><input id="d-fac" value="${esc(d.fac||'')}">
-<div class="row"><div><label for="d-guia">Guía o BL</label><input id="d-guia" value="${esc(d.guia||'')}"></div><div><label for="d-pais">País de origen</label><input id="d-pais" value="${esc(d.pais||'')}"></div></div>
+<div class="row"><div><label for="d-pi">Proforma <i>(PI…)</i></label><input id="d-pi" value="${esc(d.pi||'')}"></div><div><label for="d-fac">Factura del proveedor</label><input id="d-fac" value="${esc(d.fac||'')}"></div></div>
+<div class="row"><div><label for="d-guia">Guía, BL o embarque <i>(EMB-…)</i></label><input id="d-guia" value="${esc(d.guia||'')}"></div><div><label for="d-pais">País de origen</label><input id="d-pais" value="${esc(d.pais||'')}"></div></div>
 <label for="d-frac">Fracción arancelaria</label><input id="d-frac" inputmode="numeric" value="${esc(d.frac||'')}">`
 :`<label for="ref">Pedido, guía o nota</label><input id="ref" value="${esc(f.ref)}">`}
 <label for="ubic">¿Dónde lo acomodas? <i>(pasillo-rack-nivel, opcional)</i></label><input id="ubic" value="${esc(f.ubic)}" placeholder="A03-R02-N1">`
@@ -339,28 +337,29 @@ function cntPrint(){const pr=document.getElementById('print'),root=document.getE
 document.getElementById('pagesize').textContent='@page{size:letter;margin:10mm}';try{window.print()}catch(e){toast('No se pudo abrir la impresión',true)}}
 /* ---- cierre y envío ---- */
 function close(){const f=F,t=now(),pre=f.tipo==='ENTRADA'?'ENT':'SAL';
-const mv={folio:`${pre}-${t.k}-${Math.random().toString(36).slice(2,4).toUpperCase()}`,tipo:f.tipo,fecha:t.f,hora:t.h,usuario:S.cfg.user,correo:S.cfg.email||'',almacen:S.cfg.alm,
-motivo:f.tipo==='ENTRADA'?(f.oc?'Importación':f.motivo):f.motivo,referencia:f.oc||f.ref,destino:f.destino||'',ubicacion:f.ubic||'',
+const st=f.tipo==='SALIDA'?motOut(f.motivo)[2]:'',org=f.tipo==='ENTRADA'&&!f.oc?(motIn(f.motivo)[2]||''):'';
+const mv={folio:`T${pre}-${t.k}-${Math.random().toString(36).slice(2,5).toUpperCase()}`,tipo:f.tipo,fecha:t.f,hora:t.h,usuario:S.cfg.user,correo:S.cfg.email||'',almacen:S.cfg.alm,
+motivo:f.tipo==='ENTRADA'?(f.oc?'Llegada de compra':f.motivo):f.motivo,referencia:f.oc||f.ref,destino:f.motivo==='Traslado'?f.destino:(st&&st!=='alm'?st:''),origen:org,ubicacion:f.ubic||'',
 doc:f.tipo==='ENTRADA'&&f.oc?f.doc:null,diferencias:f.oc?difs():[],lineas:f.lineas.map(l=>({sku:l.sku,equipo:label(bySku(l.sku)),serie:l.serie,cant:l.cant}))};
 S.movs.push(mv);S.pend.push(mv.folio);save();sync().then(()=>pullEx(true));
 S.lastLbl=f.tipo==='ENTRADA'?f.lineas.map(l=>({sku:l.sku,serie:l.serie,n:1})):null;save();
-app.innerHTML=`<div class="okbig">${I.ok}<p class="f">${f.tipo==='ENTRADA'?'Entrada cerrada':'Salida cerrada'}</p><p class="sub">Folio ${esc(mv.folio)}<br>${tot()} pieza(s)</p></div>
+app.innerHTML=`<div class="okbig">${I.ok}<p class="f">${f.tipo==='ENTRADA'?'Entrada cerrada':'Salida cerrada'}</p><p class="sub">${DEMO?'Folio '+esc(mv.folio):'El folio (ENT-/SAL-) se asigna al llegar a la hoja'}<br>${tot()} pieza(s)</p></div>
 ${S.lastLbl?'<button class="btn cold" data-act="lblEntrada">Imprimir etiquetas de lo que llegó</button>':''}`+foot(`<button class="btn" data-go="home">Terminar</button>`);F=null}
 async function sync(){if(DEMO||!S.pend.length||!tokOk())return;for(const folio of [...S.pend]){const mv=S.movs.find(m=>m.folio===folio);if(!mv){S.pend=S.pend.filter(x=>x!==folio);continue}
-try{const j=await api({accion:'movimiento',mv});if(j.ok)S.pend=S.pend.filter(x=>x!==folio)}catch(e){break}}
+try{const j=await api({accion:'movimiento',mv});if(j.ok){S.pend=S.pend.filter(x=>x!==folio);if(j.folio)mv.num=j.folio}}catch(e){break}}
 save();if(!F&&app.querySelector('.b-in'))home()}
 async function pullEx(quiet){if(DEMO||!tokOk())return;try{const j=await api({accion:'existencias'});if(j.ok){S.ex=j.ex;const d=new Date();S.exAt=pad(d.getHours())+':'+pad(d.getMinutes());save()}}catch(e){if(!quiet)toast('No se pudo leer la hoja',true)}}
 async function pull(quiet){if(DEMO)return;try{const j=await api({accion:'catalogo'});if(j.ok){S.cat=j.catalogo;S.alms=j.almacenes;S.ocs=j.ordenes;S.almInfo=j.almInfo||{};pullEx(true);if(!S.cfg.alm&&j.almacen)S.cfg.alm=j.almacen;save();if(!quiet){toast('Catálogo actualizado');ajustes()}}else if(j.error)toast(j.error,true)}catch(e){if(e.message==='auth')login('Tu sesión venció. Entra de nuevo.');else if(!quiet)toast('No se pudo conectar con la hoja.',true)}}
 /* ---- eventos ---- */
 const reader=document.createElement('div');reader.id='reader-tmp';reader.hidden=true;document.body.appendChild(reader);
 const read=()=>{if(!F)return;const v=id=>document.getElementById(id)?.value;if(v('ref')!==undefined)F.ref=v('ref');if(v('dest')!==undefined)F.destino=v('dest');if(v('ubic')!==undefined)F.ubic=v('ubic');
-for(const k of ['ped','fped','adu','fac','guia','pais','frac'])if(v('d-'+k)!==undefined)F.doc[k]=v('d-'+k)};
+for(const k of ['ped','fped','adu','pi','fac','guia','pais','frac'])if(v('d-'+k)!==undefined)F.doc[k]=v('d-'+k)};
 const render=()=>F?(F.tipo==='SALIDA'?pasoSalida():pasoEntrada()):home();
 document.addEventListener('click',e=>{const o=e.target.closest('[data-qn]');if(o&&F){askQty(+o.dataset.qn);return}const b=e.target.closest('button');if(!b)return;const d=b.dataset;
 if(d.go){read();({home,salida,entrada,existencias,etiquetas,conteo,ajustes:()=>ajustes()})[d.go]();return}
 if(d.alm!==undefined){S.cfg.alm=d.alm;document.querySelectorAll('[data-alm]').forEach(x=>x.setAttribute('aria-pressed',x===b));return}
-if(d.mot){read();F.motivo=d.mot;if(d.mot!=='Traspaso')F.destino='';pasoSalida();return}
-if(d.oc){F.oc=d.oc;F.motivo='';pasoEntrada();return}
+if(d.mot){read();F.motivo=d.mot;if(d.mot!=='Traslado')F.destino='';pasoSalida();return}
+if(d.oc){F.oc=d.oc;F.motivo='';const pi=((S.ocs.find(o=>o.oc===d.oc)||{}).nota||'').match(/PI\d+/);if(pi&&!F.doc.pi)F.doc.pi=pi[0];pasoEntrada();return}
 if(d.min){F.oc=null;F.motivo=d.min;pasoEntrada();return}
 if(d.pk){layer.innerHTML='';handleCode(d.pk);return}
 if(d.del!==undefined){F.lineas.splice(+d.del,1);render();return}
@@ -387,7 +386,7 @@ case 'pull':pull();break;
 case 'logout':S.tok='';S.cfg.email='';S.cfg.user='';S.cfg.alm='';save();try{google.accounts.id.disableAutoSelect()}catch(e){}login();break;
 case 'saveCfg':{const u=document.getElementById('u').value.trim();if(!u||!S.cfg.alm){toast(DEMO?'Pon tu nombre y elige almacén':'Elige tu almacén',true);break}S.cfg.user=u;save();home();break}}});
 document.addEventListener('keydown',e=>{if(e.key!=='Enter')return;if(e.target.id==='code'){handleCode(e.target.value);e.preventDefault()}if(e.target.id==='qn'){e.preventDefault();document.querySelector('[data-act=qnOk]').click()}if(e.target.id==='ser'){e.preventDefault();document.querySelector('[data-act=serOk]').click()}});
-document.addEventListener('input',e=>{if(e.target.id==='flt')document.getElementById('pl').innerHTML=pickRows(e.target.value);if(e.target.id==='dest'||e.target.id==='ref'){read();const n=document.querySelector('[data-act=next]');if(n&&F.tipo==='SALIDA')n.disabled=!(F.motivo&&(F.motivo!=='Traspaso'||F.destino))}});
+document.addEventListener('input',e=>{if(e.target.id==='flt')document.getElementById('pl').innerHTML=pickRows(e.target.value);if(e.target.id==='dest'||e.target.id==='ref'){read();const n=document.querySelector('[data-act=next]');if(n&&F.tipo==='SALIDA')n.disabled=!(F.motivo&&(F.motivo!=='Traslado'||F.destino))}});
 document.addEventListener('change',e=>{if(e.target.id==='lsku')lopts();if(e.target.id==='dest'){read();pasoSalida()}if(e.target.id==='photo')photo(e.target.files[0])});
 window.addEventListener('online',sync);
 home();sync();

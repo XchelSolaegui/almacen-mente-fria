@@ -109,6 +109,18 @@ function reservarSeries(body, quien) {
   }
 }
 
+/** Folio consecutivo como en el ERP: ENT-0001, SAL-0001, AJ-0001, CNT-0001 (llamar dentro de un lock) */
+function siguienteFolio(pre, hoja, col) {
+  const sh = SpreadsheetApp.getActive().getSheetByName(hoja || 'Movimientos');
+  const n = sh.getLastRow();
+  const vals = n > 1 ? sh.getRange(2, col || 2, n - 1, 1).getValues().flat() : [];
+  const re = new RegExp('^' + pre + '-(\\d+)$');
+  let max = 0;
+  vals.forEach(v => { const m = String(v).match(re); if (m) max = Math.max(max, Number(m[1])); });
+  return pre + '-' + String(max + 1).padStart(4, '0');
+}
+const ESTATUS_STOCK = ['Taller / reparación', 'Eventos']; // se llevan como "lugar" para saber qué anda fuera
+
 /* ================= CONTEOS EN PAPEL ================= */
 const TZ = 'America/Mexico_City';
 function categoria(pieza) {
@@ -148,9 +160,14 @@ function hojaConteo(body, quien) {
     items = cat.filter(c => !quiere || categoria(c.pieza) === quiere);
   }
   const ahora = new Date();
-  const folio = 'CNT-' + Utilities.formatDate(ahora, TZ, 'yyMMdd-HHmm') + '-' + Math.random().toString(36).slice(2, 4).toUpperCase();
-  SpreadsheetApp.getActive().getSheetByName('Hojas_conteo')
-    .appendRow([folio, ahora, alm, modo, items.map(c => c.sku).join(', '), quien.nombre]);
+  const lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  let folio;
+  try {
+    folio = siguienteFolio('CNT', 'Hojas_conteo', 1);
+    SpreadsheetApp.getActive().getSheetByName('Hojas_conteo')
+      .appendRow([folio, ahora, alm, modo, items.map(c => c.sku).join(', '), quien.nombre]);
+  } finally { lock.releaseLock(); }
   return { ok: true, folio, fecha: Utilities.formatDate(ahora, TZ, 'dd/MM/yyyy'), items: items.map(c => ({ sku: c.sku, nom: c.nom, pieza: c.pieza, color: c.color, uni: c.uni })) };
 }
 
@@ -168,7 +185,8 @@ function onEdit(e) {
     if (dif === 0) { sh.getRange(r, 12).setValue('Sin diferencia'); continue; }
     const ahora = new Date();
     const user = (e.user && e.user.getEmail && e.user.getEmail()) || '';
-    movs.appendRow(['AJ-' + v[0] + '-' + r, 'AJ-' + v[0], Utilities.formatDate(ahora, TZ, 'yyyy-MM-dd'), Utilities.formatDate(ahora, TZ, 'HH:mm'),
+    const fAj = siguienteFolio('AJ');
+    movs.appendRow(['AJ-' + v[0] + '-' + r, fAj, Utilities.formatDate(ahora, TZ, 'yyyy-MM-dd'), Utilities.formatDate(ahora, TZ, 'HH:mm'),
       'AJUSTE', v[2], '', String(v[3]).toUpperCase(), v[4], '', dif, 'Ajuste de conteo', v[0], '', '', 'Conteo aprobado', user, ahora]);
     sh.getRange(r, 12).setValue('Sí · ' + Utilities.formatDate(ahora, TZ, 'dd/MM/yyyy HH:mm'));
   }
@@ -180,24 +198,30 @@ function guardarMovimiento(mv, quien) {
   try {
     const ss = SpreadsheetApp.getActive();
     const movs = ss.getSheetByName('Movimientos');
-    // Si el teléfono reintenta el mismo folio, no se duplica
+    // Si el teléfono reintenta el mismo movimiento, no se duplica (se reconoce por su clave temporal)
     const n0 = movs.getLastRow();
-    const folios = n0 > 1 ? movs.getRange(2, 2, n0 - 1, 1).getValues().flat() : [];
-    if (folios.indexOf(mv.folio) !== -1) return { ok: true, repetido: true };
+    const ids = n0 > 1 ? movs.getRange(2, 1, n0 - 1, 2).getValues() : [];
+    const ya = ids.find(r => String(r[0]) === mv.folio + '-1');
+    if (ya) return { ok: true, repetido: true, folio: ya[1] };
 
+    const folio = siguienteFolio(mv.tipo === 'ENTRADA' ? 'ENT' : 'SAL');
+    const alms = filas('Almacenes').map(r => String(r[0]));
     const ahora = new Date();
     const ped = mv.doc ? (mv.doc.ped || '') : '';
     const out = [];
     let n = 0;
     const fila = (alm, l, cant) => out.push([
-      mv.folio + '-' + (++n), mv.folio, mv.fecha, mv.hora, mv.tipo, alm, mv.ubicacion || '',
-      l.sku, l.equipo, l.serie || '', cant, mv.motivo, mv.referencia || '', ped, mv.destino || '',
+      mv.folio + '-' + (++n), folio, mv.fecha, mv.hora, mv.tipo, alm, mv.ubicacion || '',
+      l.sku, l.equipo, l.serie || '', cant, mv.motivo, mv.referencia || '', ped, mv.destino || mv.origen || '',
       quien.nombre, quien.correo, ahora]);
     mv.lineas.forEach(l => {
-      if (mv.tipo === 'ENTRADA') fila(mv.almacen, l, l.cant);
-      else {
+      if (mv.tipo === 'ENTRADA') {
+        fila(mv.almacen, l, l.cant);
+        if (ESTATUS_STOCK.indexOf(mv.origen) !== -1) fila(mv.origen, l, -l.cant); // regresa de taller o evento
+      } else {
         fila(mv.almacen, l, -l.cant);
-        if (mv.destino) fila(mv.destino, l, l.cant); // traspaso: entra al otro almacén
+        if (mv.destino && (alms.indexOf(mv.destino) !== -1 || ESTATUS_STOCK.indexOf(mv.destino) !== -1))
+          fila(mv.destino, l, l.cant); // traslado, taller o evento
       }
     });
     if (!out.length) return { ok: false, error: 'Movimiento sin piezas' };
@@ -205,11 +229,11 @@ function guardarMovimiento(mv, quien) {
 
     if (mv.tipo === 'ENTRADA') {
       const d = mv.doc || {};
-      ss.getSheetByName('Entradas_Docs').appendRow([mv.folio, mv.fecha, mv.referencia || '', mv.almacen,
+      ss.getSheetByName('Entradas_Docs').appendRow([folio, mv.fecha, mv.referencia || '', mv.almacen,
         d.ped || '', d.fped || '', d.adu || '', d.fac || '', d.guia || '', d.pais || '', d.frac || '',
-        (mv.diferencias || []).join(' | '), quien.nombre, quien.correo]);
+        (mv.diferencias || []).join(' | '), quien.nombre, quien.correo, d.pi || '']);
     }
-    return { ok: true, folio: mv.folio };
+    return { ok: true, folio };
   } finally {
     lock.releaseLock();
   }
