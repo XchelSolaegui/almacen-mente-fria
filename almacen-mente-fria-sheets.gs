@@ -119,7 +119,7 @@ function siguienteFolio(pre, hoja, col) {
   vals.forEach(v => { const m = String(v).match(re); if (m) max = Math.max(max, Number(m[1])); });
   return pre + '-' + String(max + 1).padStart(4, '0');
 }
-const ESTATUS_STOCK = ['Taller / reparación', 'Eventos']; // se llevan como "lugar" para saber qué anda fuera
+const ESTATUS_STOCK = ['Eventos']; // se lleva como "lugar" para saber qué anda fuera (el taller es el almacén Devoluciones y reparaciones)
 
 /* ================= CONTEOS EN PAPEL ================= */
 const TZ = 'America/Mexico_City';
@@ -217,7 +217,7 @@ function guardarMovimiento(mv, quien) {
     mv.lineas.forEach(l => {
       if (mv.tipo === 'ENTRADA') {
         fila(mv.almacen, l, l.cant);
-        if (ESTATUS_STOCK.indexOf(mv.origen) !== -1) fila(mv.origen, l, -l.cant); // regresa de taller o evento
+        if (mv.origen && (alms.indexOf(mv.origen) !== -1 || ESTATUS_STOCK.indexOf(mv.origen) !== -1)) fila(mv.origen, l, -l.cant); // regresa de taller o evento
       } else {
         fila(mv.almacen, l, -l.cant);
         if (mv.destino && (alms.indexOf(mv.destino) !== -1 || ESTATUS_STOCK.indexOf(mv.destino) !== -1))

@@ -137,9 +137,9 @@ const CAT0=[
 const ALM0=['Vista Hermosa 1','Vista Hermosa 2','Toluca (tercerizada)','Devoluciones y reparaciones'];
 const OC0=[{oc:'OC-0003',prov:'JD Pump',nota:'Embarque sep 2026 · Proforma PI26090172 (MF Two)',lineas:[{sku:'TIN-TWO-BLK',cant:2},{sku:'TIN-TWO-WHT',cant:2},{sku:'MOT-PRE-BLK',cant:2},{sku:'MOT-PRE-WHT',cant:2}]}];
 // Nombres iguales al ERP (Sistema Mente Fria). [nombre, explicación, a dónde va / de dónde viene]
-const ST_TALLER='Taller / reparación',ST_EVENTO='Eventos',ST_CLIENTE='En cliente';
-const MOT_OUT=[['Venta','Entrega o envío de un pedido (PED)',ST_CLIENTE],['Traslado','A otro de nuestros almacenes','alm'],['Envío a taller','Sale a reparación',ST_TALLER],['Reemplazo de garantía','Cambio de equipo a un cliente',ST_CLIENTE],['Salida a evento','Exhibición o evento',ST_EVENTO],['Consumo en servicio','Toallas o filtros usados con cliente',''],['Merma','Dañado, no se puede vender','']];
-const MOT_IN=[['Devolución de cliente','Regresa de un cliente',''],['Retorno de taller','Vuelve reparado',ST_TALLER],['Regreso de evento','Vuelve de exhibición o evento',ST_EVENTO],['Compra nacional','Sin orden de compra',''],['Ajuste de conteo','Sobró al contar','']];
+const ST_TALLER='Devoluciones y reparaciones',ST_EVENTO='Eventos',ST_CLIENTE='En cliente';
+const MOT_OUT=[['Venta','Entrega o envío de un pedido (PED)',ST_CLIENTE],['Traslado','A otro de nuestros almacenes','alm'],['Envío a taller','A Devoluciones y reparaciones',ST_TALLER],['Reemplazo de garantía','Cambio de equipo a un cliente',ST_CLIENTE],['Salida a evento','Exhibición o evento',ST_EVENTO],['Consumo en servicio','Toallas o filtros usados con cliente',''],['Merma','Dañado, no se puede vender','']];
+const MOT_IN=[['Devolución de cliente','Regresa de un cliente',''],['Retorno de taller','Vuelve reparado de Devoluciones y reparaciones',ST_TALLER],['Regreso de evento','Vuelve de exhibición o evento',ST_EVENTO],['Compra nacional','Sin orden de compra',''],['Ajuste de conteo','Sobró al contar','']];
 const motOut=m=>MOT_OUT.find(x=>x[0]===m)||[],motIn=m=>MOT_IN.find(x=>x[0]===m)||[];
 const COLORS={Negro:'#0e1013',Blanco:'#fff',Acero:'linear-gradient(135deg,#edeff2,#9aa1ab,#d6dbe1)',Cedro:'#a0522d'};
 const KEY='mf-almacen-v1';
