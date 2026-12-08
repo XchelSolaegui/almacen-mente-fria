@@ -21,6 +21,7 @@
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 aileron,"Helvetica Neue",Helvetica,Arial,system-ui,sans-serif;overflow-x:clip}
 .wrap{max-width:520px;margin:0 auto;padding:0 16px 120px}
 #mflogo{display:flex;justify-content:center;padding:14px 0 4px}#mflogo img{height:30px;width:auto;display:block}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) #mflogo img{filter:invert(1)}}:root[data-theme=dark] #mflogo img{filter:invert(1)}
 header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 0;border-bottom:1px solid var(--line)}
 .brand{font-weight:600;letter-spacing:-.3px;font-size:18px}.brand small{display:block;font-weight:400;font-size:13px;color:var(--muted);letter-spacing:0}
 .chip{border:1.5px solid var(--line);border-radius:100px;padding:8px 14px;font-size:14px;background:none;color:var(--ink);min-height:44px;cursor:pointer;text-align:left;line-height:1.2}
