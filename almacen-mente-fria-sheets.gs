@@ -3,7 +3,7 @@
  * Hoja: "Almacén Mente Fria - Registro" (Drive de operaciones@)
  *
  * Solo acepta personas que entraron con su cuenta @mentefria.com
- * y que están dadas de alta y activas en la pestaña Usuarios.
+ * (no hace falta darla de alta; en Usuarios se puede poner nombre, almacén o desactivar).
  */
 
 const CLIENT_ID = '80050851690-9jk32k48a2v005mh6rr9h567es0mgsp0.apps.googleusercontent.com'; // paso 3 de la guía
@@ -27,6 +27,8 @@ function doPost(e) {
   if (body.accion === 'existencias') return json(existencias());
   if (body.accion === 'series') return json(reservarSeries(body, quien));
   if (body.accion === 'hojaConteo') return json(hojaConteo(body, quien));
+  if (body.accion === 'prestamo') return json(guardarPrestamo(body.pr, quien));
+  if (body.accion === 'prestamosAbiertos') return json(prestamosAbiertos());
   return json({ ok: false, error: 'Acción desconocida' });
 }
 
@@ -53,8 +55,9 @@ function verificar(token) {
 
   const correo = String(info.email).toLowerCase();
   const u = filas('Usuarios').find(r => String(r[0]).trim().toLowerCase() === correo);
-  if (!u || !si(u[3])) return { ok: false, error: 'Tu correo no está dado de alta en Usuarios. Pide acceso a Operaciones.' };
-  return { ok: true, correo, nombre: u[1] || info.name || correo, almacen: u[2] || '' };
+  // Cualquier cuenta @mentefria.com entra. Usuarios solo pone nombre y almacén, o bloquea a quien tenga "No" en Activo.
+  if (u && !si(u[3])) return { ok: false, error: 'Tu acceso está desactivado en Usuarios. Pide acceso a Operaciones.' };
+  return { ok: true, correo, nombre: (u && u[1]) || info.name || correo, almacen: (u && u[2]) || '' };
 }
 
 function catalogo(quien) {
@@ -247,8 +250,92 @@ function filas(nombre) {
 function si(x) { return String(x).trim().toLowerCase().startsWith('s'); }
 function json(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
 
-/** Ejecuta esta función una vez desde el editor para dar los permisos (paso 2) */
+/* ================= PRÉSTAMOS A EVENTOS =================
+ * Dos formularios de la app checklist-prestamos-eventos-mente-fria.html:
+ *  SALIDA    = el técnico entrega el equipo al RP (folio PRE-0001)
+ *  RECEPCION = el RP recibe el equipo del partner al terminar el préstamo (folio REC-0001)
+ * Una fila por equipo en la pestaña Prestamos_eventos. Fotos y firmas van a la carpeta
+ * "Préstamos eventos - fotos", junto a esta hoja en el Drive de operaciones@.
+ */
+const HOJA_PR = 'Prestamos_eventos';
+const CARPETA_FOTOS = 'Préstamos eventos - fotos';
+
+function carpetaFotos(folio) {
+  const ss = SpreadsheetApp.getActive();
+  const padres = DriveApp.getFileById(ss.getId()).getParents();
+  const base = padres.hasNext() ? padres.next() : DriveApp.getRootFolder();
+  const it = base.getFoldersByName(CARPETA_FOTOS);
+  const raiz = it.hasNext() ? it.next() : base.createFolder(CARPETA_FOTOS);
+  const sub = raiz.getFoldersByName(folio);
+  return sub.hasNext() ? sub.next() : raiz.createFolder(folio);
+}
+
+/** Guarda una imagen que llega como data:image/jpeg;base64,... y regresa su enlace */
+function guardarImagen(dataUrl, carpeta, nombre) {
+  const m = String(dataUrl || '').match(/^data:(image\/[a-z]+);base64,(.+)$/);
+  if (!m) return '';
+  const ext = m[1] === 'image/png' ? 'png' : 'jpg';
+  const f = carpeta.createFile(Utilities.newBlob(Utilities.base64Decode(m[2]), m[1], nombre + '.' + ext));
+  return f.getUrl();
+}
+
+function guardarPrestamo(pr, quien) {
+  if (!pr || !pr.equipos || !pr.equipos.length) return { ok: false, error: 'El formulario no trae equipos' };
+  const tipo = pr.tipo === 'RECEPCION' ? 'RECEPCION' : 'SALIDA';
+  if (tipo === 'RECEPCION' && !pr.prestamo) return { ok: false, error: 'Falta elegir el préstamo que regresa' };
+  const lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    const sh = SpreadsheetApp.getActive().getSheetByName(HOJA_PR);
+    // Si el teléfono reintenta el mismo envío, no se duplica
+    const n0 = sh.getLastRow();
+    const ids = n0 > 1 ? sh.getRange(2, 1, n0 - 1, 2).getValues() : [];
+    const ya = ids.find(r => String(r[0]) === pr.clave + '-1');
+    if (ya) return { ok: true, repetido: true, folio: ya[1] };
+
+    const folio = siguienteFolio(tipo === 'SALIDA' ? 'PRE' : 'REC', HOJA_PR, 2);
+    const carpeta = carpetaFotos(tipo === 'SALIDA' ? folio : pr.prestamo + ' ' + folio);
+    const firma = guardarImagen(pr.firma, carpeta, folio + ' firma');
+    const ahora = new Date();
+    const out = pr.equipos.map((e, i) => {
+      const fotos = (e.fotos || []).map((f, k) => guardarImagen(f, carpeta, folio + ' ' + (e.sku || 'equipo') + ' ' + (i + 1) + '-' + (k + 1)))
+        .filter(Boolean).join('\n');
+      const r = e.revision || {};
+      return [pr.clave + '-' + (i + 1), folio, tipo, pr.fecha, pr.hora, tipo === 'SALIDA' ? folio : pr.prestamo,
+        pr.evento || '', pr.partner || '', pr.direccion || '', pr.regreso || '', pr.almacen || '',
+        String(e.sku || '').toUpperCase(), e.equipo || '', e.serie || '',
+        r.limpieza || '', r.tina || '', r.mangueras || '', r.motor || '', r.accesorios || '',
+        e.danos || '', e.sigue || '', fotos, pr.entrega || '', pr.recibe || '', firma, pr.notas || '',
+        quien.nombre, quien.correo, ahora];
+    });
+    sh.getRange(n0 + 1, 1, out.length, out[0].length).setValues(out);
+    return { ok: true, folio };
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+/** Salidas que todavía no tienen recepción, con sus equipos, para el formulario del RP */
+function prestamosAbiertos() {
+  const v = filas(HOJA_PR);
+  const cerrados = {};
+  v.forEach(r => { if (r[2] === 'RECEPCION') cerrados[String(r[5])] = true; });
+  const mapa = {};
+  v.forEach(r => {
+    if (r[2] !== 'SALIDA' || cerrados[String(r[1])]) return;
+    const k = String(r[1]);
+    mapa[k] = mapa[k] || { folio: k, fecha: fechaTxt(r[3]), evento: r[6], partner: r[7], direccion: r[8],
+      regreso: fechaTxt(r[9]), almacen: r[10], entrega: r[22], recibe: r[23], equipos: [] };
+    mapa[k].equipos.push({ sku: r[11], equipo: r[12], serie: r[13] });
+  });
+  return { ok: true, prestamos: Object.values(mapa) };
+}
+function fechaTxt(x) { return x instanceof Date ? Utilities.formatDate(x, TZ, 'yyyy-MM-dd') : String(x || ''); }
+
+/** Ejecuta esta función una vez desde el editor para dar los permisos (paso 2).
+ *  Después de agregar los préstamos a eventos, córrela otra vez: pide permiso de Drive para guardar fotos. */
 function probarPermisos() {
   UrlFetchApp.fetch('https://oauth2.googleapis.com/tokeninfo?id_token=x', { muteHttpExceptions: true });
   Logger.log(filas('Catalogo').length + ' artículos en el catálogo');
+  Logger.log('Drive conectado: ' + DriveApp.getFileById(SpreadsheetApp.getActive().getId()).getName());
 }
